@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>나들이 수첩</title>
+<style>
+  :root{
+    --paper:#f3e9d7;
+    --paper-2:#fffaf0;
+    --card:#fffdf7;
+    --ink:#2e2823;
+    --ink-soft:#7a6d5c;
+    --line:#e0d2ba;
+    --line-soft:#ece1cd;
+    --stamp:#c4452d;
+    --stamp-soft:rgba(196,69,45,.10);
+    --accent:#2f6b56;
+    --accent-soft:rgba(47,107,86,.10);
+    --gold:#c08c2c;
+    --shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 6px 16px -10px rgba(80,60,30,.55);
+    --chip:#f7efdf;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#16150f;
+      --paper-2:#1f1d17;
+      --card:#232019;
+      --ink:#f3ead9;
+      --ink-soft:#a99b85;
+      --line:#3b352a;
+      --line-soft:#332e25;
+      --stamp:#ef6a4f;
+      --stamp-soft:rgba(239,106,79,.14);
+      --accent:#7fc3a5;
+      --accent-soft:rgba(127,195,165,.14);
+      --gold:#dfae55;
+      --shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 8px 20px -12px rgba(0,0,0,.9);
+      --chip:#2a261e;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#16150f;
+    --paper-2:#1f1d17;
+    --card:#232019;
+    --ink:#f3ead9;
+    --ink-soft:#a99b85;
+    --line:#3b352a;
+    --line-soft:#332e25;
+    --stamp:#ef6a4f;
+    --stamp-soft:rgba(239,106,79,.14);
+    --accent:#7fc3a5;
+    --accent-soft:rgba(127,195,165,.14);
+    --gold:#dfae55;
+    --shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 8px 20px -12px rgba(0,0,0,.9);
+    --chip:#2a261e;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background-color:var(--paper);
+    background-image:radial-gradient(circle at 1px 1px, rgba(120,90,40,.10) 1px, transparent 0);
+    background-size:16px 16px;
+    color:var(--ink);
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    -webkit-text-size-adjust:100%;
+    padding-bottom:calc(40px + env(safe-area-inset-bottom));
+  }
+  h1,h2,h3,.num,.display{font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:400;letter-spacing:-.01em}
+  a{color:inherit}
+
+  .wrap{width:100%;max-width:1180px;margin:0 auto;padding:0 14px}
+
+  /* ---------- 표지 ---------- */
+  .cover{
+    position:relative;
+    margin:14px 0 0;
+    padding:18px 18px 16px 26px;
+    border-radius:20px;
+    background:linear-gradient(160deg,var(--paper-2),var(--card));
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .cover::before{
+    content:"";
+    position:absolute;left:9px;top:12px;bottom:12px;width:3px;
+    background:repeating-linear-gradient(to bottom,var(--line) 0 8px,transparent 8px 15px);
+    border-radius:2px;
+  }
+  .cover-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .kicker{
+    margin:0 0 2px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:700;
+  }
+  h1{margin:0;font-size:26px;line-height:1.15}
+  .sub{margin:6px 0 0;font-size:12.5px;color:var(--ink-soft)}
+  .theme{
+    flex:0 0 auto;width:36px;height:36px;border-radius:12px;border:1px solid var(--line);
+    background:var(--chip);color:var(--ink);font-size:16px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .theme:active{transform:scale(.94)}
+
+  .prog{margin-top:14px}
+  .prog-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .prog-top .lbl{font-size:12.5px;color:var(--ink-soft);font-weight:600}
+  .count{font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .count b{font-family:Jua,sans-serif;font-size:19px;color:var(--stamp);font-weight:400}
+  .track{
+    position:relative;height:12px;border-radius:8px;background:var(--chip);
+    border:1px dashed var(--line);overflow:hidden;
+  }
+  .fill{
+    height:100%;width:0%;border-radius:8px;
+    background:linear-gradient(90deg,var(--stamp),#e0793f);
+    transition:width .45s cubic-bezier(.2,.8,.2,1);
+  }
+  .legend{margin-top:8px;font-size:11.5px;color:var(--ink-soft);
+    display:flex;flex-wrap:wrap;gap:2px 12px}
+  .legend span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+
+  @media (min-width:820px){
+    .cover{
+      display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr);
+      column-gap:36px;align-items:end;
+      padding:24px 24px 22px 32px;
+    }
+    .cover-top{grid-column:1;grid-row:1;align-items:flex-start;padding-right:40px}
+    .prog{grid-column:2;grid-row:1;margin-top:0;padding-bottom:2px}
+    .prog-top{padding-right:46px}
+    .theme{position:absolute;top:14px;right:14px}
+    .legend{display:flex;gap:16px;flex-wrap:wrap}
+  }
+
+  /* ---------- 필터 ---------- */
+  .filters{
+    margin:12px 0 0;padding:10px 0 6px;
+  }
+  .search{
+    position:relative;display:flex;align-items:center;margin-bottom:8px;
+  }
+  .search svg{position:absolute;left:11px;width:16px;height:16px;color:var(--ink-soft);pointer-events:none}
+  .search input{
+    width:100%;padding:10px 34px 10px 34px;border-radius:12px;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);
+    font:inherit;font-size:14px;outline:none;
+  }
+  .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .search input::-webkit-search-cancel-button,
+  .search input::-webkit-search-decoration{-webkit-appearance:none;display:none}
+  .search .clear{
+    position:absolute;right:6px;width:26px;height:26px;border:0;background:transparent;color:var(--ink-soft);
+    font-size:16px;cursor:pointer;border-radius:8px;display:none;
+  }
+  .search.has .clear{display:block}
+
+  .frow{display:flex;align-items:center;gap:8px;min-width:0;margin-bottom:5px}
+  .frow:last-child{margin-bottom:0}
+  .flabel{
+    flex:0 0 auto;width:34px;font-size:10.5px;font-weight:700;letter-spacing:.04em;
+    color:var(--ink-soft);text-align:left;
+  }
+  .chips{
+    display:flex;flex-wrap:wrap;gap:6px;min-width:0;flex:1 1 auto;padding:2px 0;
+  }
+  .chip{
+    flex:0 0 auto;padding:5px 10px;border-radius:999px;border:1px solid var(--line);
+    background:var(--card);color:var(--ink-soft);font:inherit;font-size:12.5px;font-weight:600;
+    cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s;
+  }
+  .chip:active{transform:scale(.97)}
+  .chip[aria-pressed="true"]{
+    background:var(--accent);border-color:var(--accent);color:#fff;
+  }
+  .chip.cond[aria-pressed="true"]{
+    background:var(--stamp);border-color:var(--stamp);color:#fff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .chip[aria-pressed="true"]{color:#10221b}
+    :root:not([data-theme="light"]) .chip.cond[aria-pressed="true"]{color:#2a0e07}
+  }
+  :root[data-theme="dark"] .chip[aria-pressed="true"]{color:#10221b}
+  :root[data-theme="dark"] .chip.cond[aria-pressed="true"]{color:#2a0e07}
+
+  /* ---------- 목록 ---------- */
+  .listhead{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin:14px 2px 8px;
+  }
+  .listhead h2{font-size:14px;margin:0}
+  .listhead .cnt{font-size:12px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .grid{display:grid;grid-template-columns:1fr;gap:12px;min-width:0}
+  @media (min-width:760px){
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    h1{font-size:30px}
+  }
+  @media (min-width:1040px){
+    .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+
+  .card{
+    position:relative;
+    display:flex;flex-direction:column;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:14px 14px 12px;
+    box-shadow:var(--shadow);
+    min-width:0;
+    overflow:hidden;
+  }
+  .card::after{
+    content:"";position:absolute;left:0;right:0;top:0;height:3px;
+    background:linear-gradient(90deg,var(--line),transparent 70%);
+  }
+  .card.visited{border-color:color-mix(in srgb,var(--stamp) 40%,var(--line))}
+  .card-head{display:flex;gap:9px;align-items:flex-start;padding-right:56px}
+  .cat{
+    flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+    border:1px solid transparent;
+  }
+  .cat svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .cat.museum{color:#8a6d3f;background:rgba(154,123,79,.13);border-color:rgba(154,123,79,.22)}
+  .cat.art{color:#a2546b;background:rgba(162,84,107,.13);border-color:rgba(162,84,107,.22)}
+  .cat.science{color:#3f7280;background:rgba(63,114,128,.13);border-color:rgba(63,114,128,.22)}
+  .cat.safety{color:var(--stamp);background:var(--stamp-soft);border-color:color-mix(in srgb,var(--stamp) 24%,transparent)}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .cat.museum{color:#d8b47a}
+    :root:not([data-theme="light"]) .cat.art{color:#e095ac}
+    :root:not([data-theme="light"]) .cat.science{color:#8fc3d0}
+  }
+  :root[data-theme="dark"] .cat.museum{color:#d8b47a}
+  :root[data-theme="dark"] .cat.art{color:#e095ac}
+  :root[data-theme="dark"] .cat.science{color:#8fc3d0}
+  .card h3{margin:0;font-size:17.5px;line-height:1.25}
+  .area{margin:2px 0 0;font-size:11.5px;color:var(--ink-soft)}
+
+  .badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+  .b{
+    font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;
+    border:1px solid transparent;white-space:nowrap;
+  }
+  .b.free{background:var(--accent-soft);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 25%,transparent)}
+  .b.paid{background:rgba(192,140,44,.13);color:var(--gold);border-color:rgba(192,140,44,.28)}
+  .b.need{background:var(--stamp-soft);color:var(--stamp);border-color:color-mix(in srgb,var(--stamp) 28%,transparent)}
+  .b.none{background:var(--chip);color:var(--ink-soft);border-color:var(--line)}
+  .b.part{background:rgba(192,140,44,.13);color:var(--gold);border-color:rgba(192,140,44,.28)}
+  .b.age{background:transparent;color:var(--ink-soft);border-color:var(--line)}
+
+  .facts{margin:10px 0 0;display:grid;grid-template-columns:1fr;gap:3px}
+  .facts div{display:flex;gap:7px;font-size:12.5px;align-items:baseline;min-width:0}
+  .facts dt{flex:0 0 30px;color:var(--ink-soft);font-size:11px;font-weight:700}
+  .facts dd{margin:0;color:var(--ink);min-width:0}
+
+  .point{
+    margin:10px 0 0;padding:9px 11px;border-radius:11px;
+    background:var(--accent-soft);font-size:12.8px;line-height:1.45;color:var(--ink);
+  }
+  .point b{color:var(--accent);font-size:11px;display:block;margin-bottom:2px;letter-spacing:.02em}
+
+  .rowline{margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .link{
+    display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;
+    padding:6px 10px;margin:-4px 0 -4px -6px;border-radius:8px;min-height:32px;
+    color:var(--ink);text-decoration:underline dashed;text-underline-offset:4px;
+    text-decoration-thickness:1px;text-decoration-color:var(--ink-soft);
+  }
+  .link:active{opacity:.6}
+
+  .memo{margin-top:10px;margin-bottom:12px;position:relative}
+  .memo input{
+    width:100%;padding:8px 10px 8px 26px;border-radius:10px;border:1px dashed var(--line);
+    background:var(--paper-2);color:var(--ink);font:inherit;font-size:12.5px;outline:none;
+  }
+  .memo input::placeholder{color:var(--ink-soft);opacity:.8}
+  .memo input:focus{border-style:solid;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .memo .pen{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:11px;opacity:.6}
+  .saved{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    font-size:10.5px;color:var(--accent);font-weight:700;opacity:0;transition:opacity .25s;
+  }
+  .saved.on{opacity:1}
+
+  /* 도장 */
+  .stampbar{
+    margin-top:auto;display:flex;gap:6px;align-items:stretch;
+  }
+  .stampbtn{
+    flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;
+    padding:10px 8px;border-radius:12px;cursor:pointer;
+    border:1.5px dashed var(--stamp);background:transparent;color:var(--stamp);
+    font:inherit;font-size:12.5px;font-weight:800;letter-spacing:.01em;
+    transition:background .15s,transform .1s;
+  }
+  .stampbtn:active{transform:scale(.985)}
+  .card.visited .stampbtn{
+    background:var(--stamp-soft);border-style:solid;color:var(--stamp);
+  }
+  .stampbtn .dot{
+    width:14px;height:14px;border-radius:50%;border:1.5px solid currentColor;
+    display:inline-block;flex:0 0 auto;
+  }
+  .card.visited .stampbtn .dot{background:currentColor}
+  .photobtn{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    padding:10px 11px;border-radius:12px;cursor:pointer;
+    border:1.5px dashed var(--line);background:var(--paper-2);color:var(--ink-soft);
+    font:inherit;font-size:12px;font-weight:700;white-space:nowrap;
+    transition:border-color .15s,color .15s,transform .1s;
+  }
+  .photobtn:active{transform:scale(.98)}
+  .card.has-photo .photobtn{
+    border-style:solid;border-color:color-mix(in srgb,var(--stamp) 45%,var(--line));
+    color:var(--stamp);background:var(--stamp-soft);
+  }
+  .photofile{display:none}
+
+  .ink{
+    position:absolute;top:9px;right:9px;width:54px;height:54px;
+    border-radius:50%;overflow:hidden;
+    display:none;flex-direction:column;align-items:center;justify-content:center;
+    color:var(--stamp);transform:rotate(-12deg);
+    border:2px solid var(--stamp);
+    box-shadow:0 0 0 1.5px var(--card) inset, 0 0 0 3.5px var(--stamp) inset;
+    background:radial-gradient(circle,rgba(196,69,45,.10),transparent 70%);
+    opacity:.92;
+  }
+  .card.visited .ink{display:flex}
+  .ink b{font-family:Jua,sans-serif;font-weight:400;font-size:12.5px;line-height:1}
+  .ink em{font-style:normal;font-size:8.5px;font-weight:800;letter-spacing:.02em;margin-top:2px;opacity:.85}
+  .ink img{
+    display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    border-radius:50%;filter:contrast(1.08) saturate(1.1);
+  }
+  .card.has-photo .ink{
+    cursor:pointer;transform:rotate(-6deg);padding:0;
+    box-shadow:0 2px 8px rgba(0,0,0,.18), 0 0 0 2px var(--card) inset;
+    background:var(--card);opacity:1;
+  }
+  .card.has-photo .ink img{display:block}
+  .card.has-photo .ink b{display:none}
+  .card.has-photo .ink em{
+    position:relative;z-index:2;margin-top:auto;margin-bottom:3px;
+    padding:1px 5px;border-radius:99px;font-size:8px;
+    background:rgba(196,69,45,.9);color:#fff;opacity:1;
+  }
+  .card.just .ink{animation:stampIn .5s cubic-bezier(.2,1.5,.4,1) both}
+  @keyframes stampIn{
+    0%{transform:scale(1.9) rotate(-28deg);opacity:0}
+    55%{transform:scale(.94) rotate(-9deg);opacity:1}
+    75%{transform:scale(1.04) rotate(-14deg)}
+    100%{transform:scale(1) rotate(-12deg);opacity:.92}
+  }
+
+  /* 사진 스탬프 크게 보기 모달 */
+  .pmodal{
+    position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+    padding:20px;background:rgba(18,16,14,.66);backdrop-filter:blur(3px);
+  }
+  .pmodal.open{display:flex}
+  .pbox{
+    width:min(340px,100%);background:var(--card);border:1px solid var(--line);
+    border-radius:20px;padding:16px;box-shadow:0 18px 44px rgba(0,0,0,.32);text-align:center;
+  }
+  .pbox h4{margin:0 0 4px;font-family:Jua,sans-serif;font-weight:400;font-size:18px;color:var(--ink)}
+  .pbox p{margin:0 0 12px;font-size:12px;color:var(--ink-soft)}
+  .pbox-imgwrap{
+    width:210px;height:210px;margin:0 auto 14px;border-radius:50%;overflow:hidden;
+    border:3px solid var(--stamp);box-shadow:0 0 0 3px var(--card) inset, 0 6px 18px rgba(0,0,0,.15);
+    background:var(--paper-2);
+  }
+  .pbox-imgwrap img{width:100%;height:100%;object-fit:cover;display:block}
+  .pbox-acts{display:flex;gap:8px;justify-content:center}
+  .pbox-acts button{
+    flex:1;padding:9px 10px;border-radius:10px;border:1px solid var(--line);
+    background:var(--chip);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;
+  }
+  .pbox-acts button.del{color:var(--stamp);border-color:color-mix(in srgb,var(--stamp) 35%,var(--line));background:var(--stamp-soft)}
+
+  .empty{
+    margin:22px 0;padding:32px 18px;text-align:center;border-radius:16px;
+    border:1px dashed var(--line);background:var(--card);color:var(--ink-soft);font-size:13.5px;
+  }
+  .empty b{display:block;font-family:Jua,sans-serif;font-size:16px;color:var(--ink);font-weight:400;margin-bottom:6px}
+  .empty button{
+    margin-top:12px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);
+    background:var(--chip);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;
+  }
+
+  .note{
+    margin:18px 2px 0;padding:14px;border-radius:14px;
+    border:1px dashed var(--line);background:var(--paper-2);
+    font-size:12px;line-height:1.6;color:var(--ink-soft);
+  }
+  .note > b{color:var(--ink);font-family:Jua,sans-serif;font-weight:400;font-size:13.5px;display:block;margin-bottom:5px}
+  .note ul{margin:0;padding-left:16px}
+  .note li{margin-bottom:3px}
+  .note li b{display:inline;font-family:inherit;font-size:inherit;font-weight:700;color:var(--ink)}
+  [hidden]{display:none !important}
+
+  .totop{
+    position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;
+    width:42px;height:42px;border-radius:50%;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);font-size:16px;cursor:pointer;
+    box-shadow:0 6px 18px -8px rgba(60,40,10,.6);
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s;
+  }
+  .totop.on{opacity:1;pointer-events:auto;transform:translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="cover">
+    <div class="cover-top">
+      <div>
+        <p class="kicker">주말마다 한 칸씩</p>
+        <h1>나들이 수첩</h1>
+        <p class="sub">전국 109곳 · 다녀온 곳에 도장을 찍어요</p>
+      </div>
+      <button class="theme" id="themeBtn" type="button" aria-label="화면 밝기 바꾸기">◐</button>
+    </div>
+
+    <div class="prog">
+      <div class="prog-top">
+        <span class="lbl">가본 곳</span>
+        <span class="count"><b id="doneN">0</b> / <span id="totalN">109</span>곳</span>
+      </div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </header>
+
+  <section class="filters" aria-label="찾기 조건">
+    <div class="search" id="searchBox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
+      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="이름·동네·키워드로 찾기 (예: 로봇, 송파)">
+      <button class="clear" id="clearQ" type="button" aria-label="검색어 지우기">✕</button>
+    </div>
+
+    <div class="frow">
+      <span class="flabel">권역</span>
+      <div class="chips" id="regChips"></div>
+    </div>
+    <div class="frow">
+      <span class="flabel">종류</span>
+      <div class="chips" id="catChips"></div>
+    </div>
+    <div class="frow">
+      <span class="flabel">조건</span>
+      <div class="chips" id="condChips"></div>
+    </div>
+    <div class="frow">
+      <span class="flabel">나이</span>
+      <div class="chips" id="ageChips"></div>
+    </div>
+  </section>
+
+  <div class="listhead">
+    <h2 id="listTitle">전체 109곳</h2>
+    <span class="cnt" id="shownCount">가본 0곳</span>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <div class="empty" id="empty" hidden>
+    <b>조건에 맞는 곳이 없어요</b>
+    조건을 하나씩 풀어 보세요.
+    <br><button type="button" id="resetAll">조건 모두 지우기</button>
+  </div>
+
+  <div class="note">    <b>출발 전에 한 번만 확인해 주세요</b>
+    <ul>
+      <li>정보는 2026년 12월 15일 공식 홈페이지에서 확인했어요. 휴관일·요금·예약은 바뀔 수 있으니 링크로 한 번 더 확인해 주세요.</li>
+      <li>경기도는 서부·북부·동북부·동부·남부를 골고루 넣었어요. 청라에서 가까운 순서는 <b>고양·김포·부천 → 파주·양주·동두천 → 남양주·가평</b>이에요.</li>
+      <li>월요일 휴관이 가장 많아요(공휴일이면 개관하고 다음 평일에 쉬는 곳도 있음). <b>일요일 휴관</b>은 한국잡월드(어린이·청소년체험관), 경기해양안전체험관이에요. 국립수목원은 12~2월에 일요일도 쉬어요(토요일만 개원).</li>
+      <li>예약은 보통 <b>2주 전</b>에 열려요. 국립중앙박물관 어린이박물관·경기도어린이박물관은 주말이 특히 빨리 차요.</li>
+      <li>나이는 연나이 기준 권장 범위예요. 연령 제한이 있는 어린이박물관·어린이미술관은 카드에 조건을 적어 두었어요.</li>
+      <li>국립한글박물관은 화재 복구·증축 공사로 <b>2028년 하반기까지 휴관</b>이라 목록에서 뺐어요.</li>
+      <li>충청·전라·경상·강원은 인천에서 당일 왕복이 길어요. 가까운 순서로 <b>천안·대전(1시간대) → 춘천·전주(2시간대) → 강릉·광주(3시간 안팎) → 부산·경주(4시간 이상)</b>. 한두 곳만 골라 1박 2일로 묶는 편이 좋아요.</li>
+      <li>지금 쉬는 곳: 국립부여박물관 상설전시실(<b>2027-01-25까지</b>, 대향로관·어린이박물관만 운영) · 국립경주박물관 어린이박물관(<b>2025-07부터</b>, 재개 미정) · 국립어린이박물관 상설전시2(12/21까지) · 국립청주박물관 미술실·금관실(12/27까지) · 오죽헌 율곡기념관(12/16까지).</li>
+      <li>국립해양박물관은 누리집 점검(12/28까지)이라 어린이박물관을 2층 안내데스크에서 현장 선착순으로 받아요.</li>
+      <li>경기북부어린이박물관은 특별휴관(2026-12-15까지)이 끝나 <b>12-16 재개관</b>해요. 김포함상공원은 운봉함 휴관·출입통제 공지가 있어 목록에서 뺐어요.</li>
+    </ul>
+  </div>
+
+</div>
+
+<button class="totop" id="toTop" type="button" aria-label="맨 위로">↑</button>
+
+<div class="pmodal" id="pModal" role="dialog" aria-modal="true" aria-labelledby="pModalTitle">
+  <div class="pbox">
+    <h4 id="pModalTitle">사진 스탬프</h4>
+    <p id="pModalSub"></p>
+    <div class="pbox-imgwrap"><img id="pModalImg" alt="방문 스탬프 사진"></div>
+    <div class="pbox-acts">
+      <button type="button" id="pModalChange">📷 사진 바꾸기</button>
+      <button type="button" class="del" id="pModalDel">사진 지우기</button>
+      <button type="button" id="pModalClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div id="static-place-links" hidden>
+  <a class="link" data-place-link="mow" href="https://mow.or.kr/kor/sub01_01.do">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="ics" href="https://www.insiseol.or.kr/culture/icsmuseum/">관람·예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="safe119" href="https://www.incheon.go.kr/119safe">체험 예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="inmm" href="https://inmm.or.kr">어린이박물관 예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="sudoguk" href="https://www.jemulpo.go.kr/museum/">관람·예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="gaewhang" href="https://www.jcf.or.kr/main/space/museum2.jsp">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="incheonmuseum" href="https://www.incheon.go.kr/museum">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="cityhistory" href="https://www.incheon.go.kr/museum">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="landing915" href="https://www.yeonsu.go.kr/tour/tourism/museum7.asp">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="bupyeong" href="https://portal.icbp.go.kr/bphm">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="robopark" href="https://www.robopark.org/ko/contents/RP0101000000.do">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="komacon" href="https://www.komacon.kr/museum/">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="astro" href="https://www.astrobucheon.or.kr/sub/sub0201.php">관람·예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="modern-arch" href="https://www.jcf.or.kr/main/space/museum3.jsp">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="nmk-kids" href="https://www.museum.go.kr/">예약 안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="warmemo-kids" href="https://www.warmemo.or.kr/">예약 안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="nfm-kids" href="https://nfm.go.kr/kids/">어린이박물관 예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="csc" href="https://www.csc.go.kr">관람·예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="semoca" href="https://craftmuseum.seoul.go.kr/preview/visit">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="seoulmuseum-kids" href="https://museum.seoul.go.kr/www/guide/vis/infomation.jsp">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="sdm-namu" href="https://namu.sdm.go.kr/">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="aviation" href="https://www.aviation.or.kr/">관람·체험 예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="much" href="https://www.much.go.kr">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="sekm" href="https://museum.seoul.go.kr/sekm/">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="boramae" href="http://fire.seoul.go.kr/boramae/main/main.do">체험 예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="mmca-seoul" href="https://www.mmca.go.kr/seoul/">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="seodaemun-prison" href="https://sphh.sscmc.or.kr/">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="bok-museum" href="https://www.bok.or.kr/museum/main/contents.do?menuNo=700112">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="leeum" href="https://www.leeumhoam.org/leeum/info/visit">방문안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="sema-seosomun" href="https://sema.seoul.go.kr/kr/visit/seosomun">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="kma-museum" href="https://science.kma.go.kr/museum/">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="sca" href="https://sca.seoul.go.kr/seoulhour/site/urbanArch/content/visitGuide">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="nmk" href="https://www.museum.go.kr/">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="warmemo" href="https://www.warmemo.or.kr/">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="baekje" href="https://baekjemuseum.seoul.go.kr">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="bookmuseum" href="https://www.bookmuseum.go.kr">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="scm" href="https://seoulchildrensmuseum.org">관람·예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="gwangnaru" href="http://fire.seoul.go.kr/gwangnaru/main/main.do">체험 예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="science-seoul" href="https://science.seoul.go.kr">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="raim" href="https://science.seoul.go.kr/RAIM">관람·예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="sema-buk" href="https://sema.seoul.go.kr/kr/visit/bukseoul">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="jobworld" href="https://www.koreajobworld.or.kr">예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="pangyo-museum" href="https://museum.seongnam.go.kr/pangyo/">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="pangyo-eco" href="http://ppark.seongnam.go.kr">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="gwacheon-science" href="https://www.sciencecenter.go.kr">관람·예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="mmca-gwacheon" href="https://mmca.go.kr/gwacheon/">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="gcm" href="https://gcm.ggcf.kr">관람 예매 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="stm" href="https://www.stm.or.kr">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="railroad" href="https://www.railroadmuseum.co.kr">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="namuk" href="https://www.namuk.or.kr">관람·예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="koreanfolk" href="https://koreanfolk.co.kr">운영·요금 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="jobworld-teen" href="https://www.koreajobworld.co.kr/page.do?id=16&amp;site=2">예약·이용안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="goyang-cm" href="https://www.goyangcm.or.kr/product/ticketguide">예매·이용안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="mstudio-goyang" href="https://motorstudio.hyundai.com/goyang/cotn/at/utzInfo.do?strgCd=01">운영·요금 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="kau-aero" href="https://college.kau.ac.kr/web/pages/gc65756h.do">관람·요금 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="nfm-paju" href="https://www.nfm.go.kr/home/subIndex/1241.do">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="gm-cave" href="https://www.gm.go.kr/cv/gc/CVGC_14000.jsp">관람·요금 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="ggmoma" href="https://gmoma.ggcf.kr/pages/tour%20guide">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="gg-marine-safety" href="https://ggmsec.ggbada.co.kr/ggmsec/kor/feel/course/index.do">코스 예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="oido-museum" href="https://oidomuseum.siheung.go.kr/">관람·예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="ngcm" href="https://ngcm.ggcf.kr/pages/ticketing">관람예매 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="pc-artvalley-star" href="https://artvalley.gxg.kr/star/sub02/sub01.html">이용안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="kna-forest-museum" href="https://reservenew.kna.go.kr/intro?menu=4">예약·관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="changucchin" href="https://www.yangju.go.kr/changucchin/contents.do?key=1989">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="hoeamsa-museum" href="https://www.yangju.go.kr/museum/contents.do?key=1612">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="silhak" href="https://silhak.ggcf.kr/pages/information">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="nyj-vision" href="https://www.ncuc.or.kr/index_children.jsp">예약·이용안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="gp-music-play" href="https://sang.gp.go.kr/portal/contents.do?key=2238">운영안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="uijb-artlib" href="https://www.uilib.go.kr/art/index.do">전시·이용안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="guri-achasan" href="https://www.guri.go.kr/main/gbv">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="yp-insect" href="https://www.yp21.go.kr/museumhub/contents.do?key=438">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="jungmisan" href="https://astrocafe.co.kr/main/main.php">예약·관측안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="kocef-museum" href="https://kocef.org/html/?menuid=kcf010202">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="suwon-hwaseong" href="https://smuseum.suwon.go.kr">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="hs-kids" href="https://childrenjob.hscity.go.kr/index.do">예약·이용안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="nsm" href="https://www.science.go.kr">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="gongju-museum" href="https://gongju.museum.go.kr">관람·예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="buyeo-museum" href="https://buyeo.museum.go.kr">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="komsco-money" href="https://museum.komsco.com">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="djstar" href="https://www.djstar.kr">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="independence-hall" href="https://i815.or.kr">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="cn-safety" href="https://safe.cn119.go.kr">체험 예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="cheongju-museum" href="https://cheongju.museum.go.kr">관람·예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="sejong-child" href="https://child.nmcik.or.kr">관람·예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="ani-museum" href="https://www.gica.or.kr/Ani/M10000/M10100/html">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="chuncheon-museum" href="https://chuncheon.museum.go.kr">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="safetown365" href="https://www.taebaek.go.kr/365safetown">관람·요금 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="taebaek-paleo" href="https://tour.taebaek.go.kr/tpmuseum">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="mountain-museum" href="https://komount.or.kr/san/">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="ojukheon" href="http://gangneung.go.kr/museum/">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="haslla" href="https://www.museumhaslla.com">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="byeolmaro" href="http://www.yao.or.kr">관람·예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="gj-science" href="https://www.sciencecenter.or.kr">관람·요금 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="acc-child" href="https://www.accf.or.kr/main/children">관람·예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="jeonju-museum" href="https://jeonju.museum.go.kr">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="gyeonggijeon" href="https://jeonju.go.kr/eojinmuseum">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="iksan-museum" href="https://iksan.museum.go.kr">관람·예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="naju-museum" href="https://naju.museum.go.kr">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="seamuse-mokpo" href="https://seamuse.go.kr/mokpo/main">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="jb-child" href="https://www.jbchild.kr">입장안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="busan-science" href="https://www.sciport.or.kr">관람·예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="mmk" href="https://www.mmk.or.kr">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="daegu-science" href="https://www.dnsm.or.kr">관람·요금 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="gyeongju-museum" href="https://gyeongju.museum.go.kr">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="jinju-museum" href="https://jinju.museum.go.kr">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="gimhae-museum" href="https://gimhae.museum.go.kr">관람·예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="andong-museum" href="https://www.andong.go.kr/fm/main.do">관람안내 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="ulsan-safety" href="https://fire.ulsan.go.kr/safety/">체험 예약 <span aria-hidden="true">↗</span></a>
+  <a class="link" data-place-link="ulsan-museum" href="https://www.ulsan.go.kr/s/museum/main.ulsan">관람안내 <span aria-hidden="true">↗</span></a>
+</div>
+<script>
+(function(){
+  "use strict";
+
+  var REG = {
+    ic:{label:"인천", short:"인천"},
+    seoul:{label:"서울", short:"서울"},
+    gg:{label:"경기도", short:"경기도"},
+    gw:{label:"강원도", short:"강원도"},
+    cc:{label:"충청도", short:"충청도"},
+    jl:{label:"전라도", short:"전라도"},
+    gs:{label:"경상도", short:"경상도"}
+  };
+  /* 예전에 저장된 권역 값(서울 서부·도심 sw / 서울 동남·동북 se)은 '서울'로 모아 읽는다 */
+  var REG_ALIAS = {sw:"seoul", se:"seoul"};
+  function normReg(v){
+    if(typeof v !== "string") return "all";
+    v = REG_ALIAS[v] || v;
+    return (v === "all" || Object.prototype.hasOwnProperty.call(REG, v)) ? v : "all";
+  }
+  var CAT = {
+    museum:{label:"박물관", svg:'<svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M3 10l9-6 9 6M9.5 21v-6.5h5V21"/></svg>'},
+    art:{label:"미술관", svg:'<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="m6.5 16 3.8-5 2.7 3.2L15.6 11l2.4 5"/><circle cx="9" cy="8.3" r="1.2"/></svg>'},
+    science:{label:"과학·우주", svg:'<svg viewBox="0 0 24 24"><path d="M9.5 3h5M10.5 3v5.2L5 18.2A1.9 1.9 0 0 0 6.7 21h10.6a1.9 1.9 0 0 0 1.7-2.8L13.5 8.2V3"/><path d="M7.6 15h8.8"/></svg>'},
+    safety:{label:"안전·체험", svg:'<svg viewBox="0 0 24 24"><path d="M12 3.2 19 6v5.6c0 4.3-2.9 7.3-7 8.9-4.1-1.6-7-4.6-7-8.9V6z"/><path d="m9 12 2.1 2.1L15.2 10"/></svg>'}
+  };
+  var AGE_KEYS = ["toddler","elem","elem_hi","teen"];
+  var AGE_NAME = {toddler:"4~7세", elem:"8~10세", elem_hi:"11~13세", teen:"14~19세"};
+  var AGE_BADGE = {toddler:"4~7세", elem:"8~10세", elem_hi:"11~13세", teen:"14~19세"};
+
+  var DATA = [
+    /* ───────── 인천 ───────── */
+    {id:"mow", name:"국립세계문자박물관", area:"인천 연수구 송도", reg:"ic", cat:"museum",
+     ages:["toddler","elem","elem_hi","teen"], fee:"free", feeT:"무료 (기획전만 유료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일·1/1·설·추석 당일", hours:"10:00–18:00 (입장 17:30)",
+     park:"지하·옥외 주차 유료",
+     point:"4~7세 '문자 나라 놀이터'는 예약 없이 들어가요. 초1은 세계 문자 퍼즐·인장 찍기 구역, 초고학년·중등은 인쇄·타이포그래피와 '문자와 권력' 상설전이 볼 만해요.",
+     url:"https://mow.or.kr/kor/sub01_01.do", urlT:"관람안내"},
+
+    {id:"ics", name:"인천어린이과학관", area:"인천 계양구 방축동", reg:"ic", cat:"science",
+     ages:["toddler","elem"], fee:"paid", feeT:"어린이 2,000·성인 4,000 (인천시민 50%)",
+     res:"need", resT:"사전예약 필수",
+     closed:"월요일·1/1·설·추석 당일", hours:"09:00–17:50 · 하루 4회차(2시간)",
+     park:"",
+     point:"초1은 인체마을·비밀마을 + 4D영상관. 현장 발권이 안 되니 14일 전에 온라인으로 잡아야 해요.",
+     url:"https://www.insiseol.or.kr/culture/icsmuseum/", urlT:"관람·예약"},
+
+    {id:"safe119", name:"인천국민안전체험관", area:"인천 서해구 가정동(루원시티)", reg:"ic", cat:"safety",
+     ages:["elem","elem_hi","teen"], fee:"free", feeT:"무료",
+     res:"need", resT:"사전예약 필수",
+     closed:"월요일·1/1·설·추석 연휴·공휴일 다음날", hours:"화~일 09:00–18:00",
+     park:"72대 무료",
+     point:"소방관이 직접 이끄는 화재대피·지진·응급처치. 초1은 7세 이상 코스(생활안전·화재안전)부터, 초고학년·중등은 응급처치·자연재난 코스까지 해요.",
+     url:"https://www.incheon.go.kr/119safe", urlT:"체험 예약"},
+
+    {id:"inmm", name:"국립인천해양박물관", area:"인천 제물포구 월미도", reg:"ic", cat:"museum",
+     ages:["toddler","elem","elem_hi","teen"], fee:"free", feeT:"무료",
+     res:"part", resT:"어린이박물관만 예약",
+     closed:"월요일·1/1·설·추석 당일", hours:"10:00–18:00 · 어린이박물관 6회차",
+     park:"",
+     point:"'꼬마 항해사의 바다 모험' — 바람·파도·별로 항해술을 배워요(어린이박물관은 1·15일 9시에 2주치 예약). 초고학년·중등은 본관 항해·선박실과 옥상 전망대를 같이 보세요.",
+     url:"https://inmm.or.kr", urlT:"어린이박물관 예약"},
+
+    {id:"sudoguk", name:"수도국산달동네박물관", area:"인천 제물포구 송림동", reg:"ic", cat:"museum",
+     ages:["toddler","elem"], fee:"free", feeT:"무료 (교복 체험 3,000원)",
+     res:"part", resT:"어린이전시실 예약",
+     closed:"월요일·1/1·설·추석 당일", hours:"10:00–18:00 (입장 17:30)",
+     park:"",
+     point:"6~10세 어린이전시실(회당 30분·40명)이 딱 초1. 옛날 교복 입고 사진 찍는 체험은 3,000원.",
+     url:"https://www.jemulpo.go.kr/museum/", urlT:"관람·예약"},
+
+    {id:"gaewhang", name:"인천개항박물관", area:"인천 제물포구 개항장", reg:"ic", cat:"museum",
+     ages:["elem","elem_hi","teen"], fee:"paid", feeT:"성인 500·청소년 300 (12세 이하 무료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일·1/1·설·추석 당일", hours:"09:00–18:00 (입장 17:30)",
+     park:"",
+     point:"옛 은행 금고 자리가 전시실. 초고학년·중등은 옆 근대건축전시관·짜장면박물관까지 걸어서 잇는 개항장 근대사 코스로 좋아요.",
+     url:"https://www.jcf.or.kr/main/space/museum2.jsp", urlT:"관람안내"},
+
+    {id:"incheonmuseum", name:"인천광역시립박물관", area:"인천 연수구 옥련동", reg:"ic", cat:"museum",
+     ages:["elem","elem_hi"], fee:"free", feeT:"무료",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일·1/1 (공휴일 월요일은 개관)", hours:"09:00–18:00 (입장 17:30)",
+     park:"무료",
+     point:"바로 옆 인천상륙작전기념관과 한 동네 — 두 곳을 한 번에 도장 찍기 좋아요. 초고학년은 선사·고려실 옥외 석조물과 기획전을 같이 보세요.",
+     url:"https://www.incheon.go.kr/museum", urlT:"관람안내"},
+
+    {id:"cityhistory", name:"인천도시역사관", area:"인천 연수구 송도", reg:"ic", cat:"museum",
+     ages:["toddler","elem","elem_hi"], fee:"free", feeT:"무료",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 개관)·1/1", hours:"09:00–18:00 (입장 17:30)",
+     park:"",
+     point:"3층 어린이체험실 '가자! 갯벌 도시'는 7세부터. 초고학년은 1~2층 송도 매립·도시계획 전시를 보고 센트럴파크까지 산책해요.",
+     url:"https://www.incheon.go.kr/museum", urlT:"관람안내"},
+
+    {id:"landing915", name:"인천상륙작전기념관", area:"인천 연수구 옥련동", reg:"ic", cat:"museum",
+     ages:["elem","elem_hi","teen"], fee:"free", feeT:"무료",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일·1/1·설·추석 당일", hours:"09:00–18:00 (입장 17:30)",
+     park:"무료",
+     point:"야외에 탱크·수륙양용장갑차·전투기가 실물로 서 있어요. 초고학년·중등은 6·25 전개도와 장비 설명판을 읽으며 전망대까지 올라가요.",
+     url:"https://www.yeonsu.go.kr/tour/tourism/museum7.asp", urlT:"관람안내"},
+
+    {id:"bupyeong", name:"부평역사박물관", area:"인천 부평구 삼산동", reg:"ic", cat:"museum",
+     ages:["elem"], fee:"free", feeT:"무료",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일·1/1·설·추석 당일", hours:"09:00–18:00 (입장 17:00)",
+     park:"",
+     point:"농경문화실에서 탈곡·맷돌을 직접 돌려요. 규모가 작아 1시간이면 충분한 가벼운 코스.",
+     url:"https://portal.icbp.go.kr/bphm", urlT:"관람안내"},
+
+    {id:"modern-arch", name:"인천개항장 근대건축전시관", area:"인천 제물포구 개항장", reg:"ic", cat:"museum",
+     ages:["elem","elem_hi","teen"], fee:"paid", feeT:"성인 500·청소년 300 (12세 이하 무료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 다음날)·1/1·설·추석 당일", hours:"화~일 09:00–18:00 (입장 17:30)",
+     park:"전용 없음 · 개항장 공영주차(유료)",
+     point:"1890년 일본 제18은행 인천지점 건물 그대로 — 금고문과 장식 천장이 남아 있어요. 개항박물관·짜장면박물관과 걸어서 5분이라 통합관람권(성인 3,400원)으로 묶기 좋아요.",
+     url:"https://www.jcf.or.kr/main/space/museum3.jsp", urlT:"관람안내"},
+
+    /* ───────── 서울 (서부·도심) ───────── */
+    {id:"nmk-kids", name:"국립중앙박물관 어린이박물관", area:"서울 용산구 서빙고", reg:"seoul", cat:"museum",
+     ages:["toddler","elem"], fee:"free", feeT:"무료",
+     res:"need", resT:"사전예약 필수",
+     closed:"1/1·설·추석 당일·분기 첫 월요일 휴실", hours:"09:30–17:20 · 5회차(80분)",
+     park:"박물관 주차 유료",
+     point:"주 대상이 5~9세라 초1이 한가운데. 관람일 14일 전 0시에 예약이 열리고 현장 발권은 없어요.",
+     url:"https://www.museum.go.kr/", urlT:"예약 안내"},
+
+    {id:"warmemo-kids", name:"전쟁기념관 어린이박물관", area:"서울 용산구 이태원로", reg:"seoul", cat:"museum",
+     ages:["toddler","elem"], fee:"free", feeT:"무료",
+     res:"need", resT:"사전예약 필수",
+     closed:"월요일·1/1·설·추석 당일", hours:"10:00–17:50 · 8회차(50분)",
+     park:"전쟁기념관 주차 유료",
+     point:"권장 4~10세, 회차가 50분이라 집중이 흐트러지기 전에 끝나요. 삼각지역에서 3분 — 단, 전시실 내부 공사로 12월 16일까지 휴관이에요.",
+     url:"https://www.warmemo.or.kr/", urlT:"예약 안내"},
+
+    {id:"nfm-kids", name:"국립민속박물관 어린이박물관", area:"서울 종로구 경복궁", reg:"seoul", cat:"museum",
+     ages:["toddler","elem"], fee:"free", feeT:"무료 (경복궁 입장료 별도)",
+     res:"need", resT:"사전예약 필수",
+     closed:"1/1·설·추석 당일", hours:"09:30–16:50 · 5회차",
+     park:"박물관 주차장 없음",
+     point:"경복궁 안이라 관람 뒤 광화문 산책까지 한 코스. 1인 1일 1회만 예약돼요.",
+     url:"https://nfm.go.kr/kids/", urlT:"어린이박물관 예약"},
+
+    {id:"csc", name:"국립어린이과학관", area:"서울 종로구 와룡동", reg:"seoul", cat:"science",
+     ages:["toddler","elem"], fee:"paid", feeT:"상설 성인 2,000·초등 1,000 (6세 이하 무료)",
+     res:"need", resT:"사전예약 필수",
+     closed:"월요일(공휴일이면 화요일)·1/1·설·추석 당일", hours:"09:30–17:30 (입장 16:30)",
+     park:"전용 주차장 없음",
+     point:"감각·상상·창작 놀이터 세 개 + 천체투영관. 혜화역 4번 출구에서 7분, 차 없이 가기 좋아요.",
+     url:"https://www.csc.go.kr", urlT:"관람·예약"},
+
+    {id:"semoca", name:"서울공예박물관", area:"서울 종로구 안국동", reg:"seoul", cat:"museum",
+     ages:["toddler","elem","elem_hi","teen"], fee:"free", feeT:"무료",
+     res:"part", resT:"어린이박물관만 예약",
+     closed:"월요일(공휴일이면 본관만 운영)·1/1", hours:"화~일 10:00–18:00 (입장 17:30)",
+     park:"관람객 주차 없음",
+     point:"본관 상설전(조선 공예~현대 공예)은 무료·예약 없이. 어린이박물관은 연나이 9세 이하만 예약제로 들어가요 — 초고학년·중등은 본관 전시와 공예마당.",
+     url:"https://craftmuseum.seoul.go.kr/preview/visit", urlT:"관람안내"},
+
+    {id:"seoulmuseum-kids", name:"서울역사박물관", area:"서울 종로구 신문로", reg:"seoul", cat:"museum",
+     ages:["elem","elem_hi","teen"], fee:"free", feeT:"무료",
+     res:"part", resT:"어린이박물관만 예약",
+     closed:"월요일(공휴일이면 개관)·1/1", hours:"화~일 09:00–18:00 (입장 17:30)",
+     park:"지하 114면 · 1시간 1,000원",
+     point:"본관 상설전(조선 서울~현대)은 무료·예약 없이. 어린이박물관은 주 대상이 초3~4학년이라 초1은 조금 이르고, 초고학년·중등은 본관 위주로.",
+     url:"https://museum.seoul.go.kr/www/guide/vis/infomation.jsp", urlT:"관람안내"},
+
+    {id:"sdm-namu", name:"서대문자연사박물관", area:"서울 서대문구 연희동", reg:"seoul", cat:"science",
+     ages:["toddler","elem","elem_hi"], fee:"paid", feeT:"어린이 3,000·성인 7,000 (4세 이하 무료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일·1/1·설·추석 당일", hours:"11~2월 09:00–17:00 (토·공휴일 18:00)",
+     park:"주차 유료",
+     point:"공룡 골격·광물·곤충 표본이 층마다. 겨울엔 17시에 닫으니 오전에 가고, 초고학년은 3층 기획전과 광물 컬렉션을.",
+     url:"https://namu.sdm.go.kr/", urlT:"관람안내" },
+
+    {id:"aviation", name:"국립항공박물관", area:"서울 강서구 김포공항", reg:"seoul", cat:"science",
+     ages:["toddler","elem","elem_hi","teen"], fee:"free", feeT:"전시 무료 (체험은 유료)",
+     res:"part", resT:"체험만 예약",
+     closed:"월요일·1/1·설·추석 당일", hours:"10:00–18:00 (입장 17:30)",
+     park:"주차 유료",
+     point:"4층 옥상 전망대에서 김포공항 이착륙을 바로 아래로 봐요. 초고학년·중등은 2층 항공기 구조·비행원리 전시를 먼저 보고 올라가세요.",
+     url:"https://www.aviation.or.kr/", urlT:"관람·체험 예약"},
+
+    {id:"much", name:"대한민국역사박물관", area:"서울 종로구 광화문", reg:"seoul", cat:"museum",
+     ages:["elem","elem_hi","teen"], fee:"free", feeT:"무료",
+     res:"none", resT:"예약 없이 가능",
+     closed:"1/1·설·추석 당일", hours:"10:00–18:00 (수·토 21:00)",
+     park:"",
+     point:"어린이박물관에서 근현대사를 몸으로 배워요. 초고학년·중등은 3층 상설전(정부 수립~민주화)을 40분만 집중해서 보고 광화문으로 나와요.",
+     url:"https://www.much.go.kr", urlT:"관람안내"},
+
+    {id:"sekm", name:"서울우리소리박물관", area:"서울 종로구 안국동", reg:"seoul", cat:"museum",
+     ages:["toddler","elem","elem_hi"], fee:"free", feeT:"무료",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 개관)·1/1", hours:"09:00–18:00 (입장 17:30)",
+     park:"",
+     point:"민요를 듣고 따라 하는 공간 + ASMR 영상감상실. 조용히 1시간 도는 실내 코스로 좋고, 초고학년은 악기·음반 기록 전시를.",
+     url:"https://museum.seoul.go.kr/sekm/", urlT:"관람안내"},
+
+    {id:"boramae", name:"보라매안전체험관", area:"서울 동작구 보라매공원", reg:"seoul", cat:"safety",
+     ages:["elem","elem_hi"], fee:"free", feeT:"무료",
+     res:"need", resT:"사전예약 필수",
+     closed:"월요일·1/1·설·추석 당일", hours:"화~일 10:00–17:00",
+     park:"보라매공원 주차장",
+     point:"완강기 타고 내려오기·지진·태풍 체험은 8세 이상이라 초1부터 참여해요. 초고학년은 수난·응급처치 코스까지 신청해요.",
+     url:"http://fire.seoul.go.kr/boramae/main/main.do", urlT:"체험 예약"},
+
+    {id:"mmca-seoul", name:"국립현대미술관 서울", area:"서울 종로구 삼청동", reg:"seoul", cat:"art",
+     ages:["elem","elem_hi","teen"], fee:"paid", feeT:"기획전별 (24세 이하 무료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"1/1·설·추석 당일", hours:"10:00–18:00 (수·토 21:00)",
+     park:"주차 유료",
+     point:"24세 이하는 전시가 무료, 수·토 18~21시는 전관 무료. 중등은 M1~M3 중 한두 개만 골라 보고 삼청동 산책로로 나와요.",
+     url:"https://www.mmca.go.kr/seoul/", urlT:"관람안내"},
+    {id:"seodaemun-prison", name:"서대문형무소역사관", area:"서울 서대문구 독립문", reg:"seoul", cat:"museum",
+     ages:["elem","elem_hi","teen"], fee:"paid", feeT:"성인 3,000·청소년 1,500·어린이 1,000",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 다음날)·1/1·설·추석 당일", hours:"화~일 09:30–18:00 (11~2월 17:00)",
+     park:"독립공원 공영 10분당 300원",
+     point:"일제강점기 감옥 건물과 옥사·사형장이 그대로 남아 있어 근현대사 수업 뒤에 오면 효과가 커요. 초고학년·중등은 독립문·서대문자연사박물관과 붙여 반나절 코스로.",
+     url:"https://sphh.sscmc.or.kr/", urlT:"관람안내"},
+
+    {id:"bok-museum", name:"한국은행 화폐박물관", area:"서울 중구 남대문로", reg:"seoul", cat:"museum",
+     ages:["elem","elem_hi","teen"], fee:"free", feeT:"무료",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일·설·추석 연휴·5/1·선거일·12/29~1/2", hours:"화~일 10:00–17:00 (입장 16:40)",
+     park:"주차 불가(대중교통)",
+     point:"우리나라·세계 화폐 4,500여 점과 위조지폐 감별 코너. 옛 한국은행 건물(사적)이라 건축도 볼거리 — 초고학년·중등은 남대문·덕수궁 코스로 묶어요.",
+     url:"https://www.bok.or.kr/museum/main/contents.do?menuNo=700112", urlT:"관람안내"},
+
+    {id:"leeum", name:"리움미술관", area:"서울 용산구 한남동", reg:"seoul", cat:"art",
+     ages:["elem","elem_hi","teen"], fee:"paid", feeT:"기획전 성인 18,000·청소년 9,000 (고미술·정원 무료)",
+     res:"part", resT:"기획전만 예약",
+     closed:"월요일·1/1·설·추석 당일", hours:"화~일 10:00–18:00 (매표 17:30)",
+     park:"주차 무료·협소(18시까지)",
+     point:"고미술 상설전(청자·불상)과 야외 정원은 무료라 부담 없이 들어가요. 중등은 기획전 한 개만 골라 집중해서 보고, 한강진역에서 언덕 5분.",
+     url:"https://www.leeumhoam.org/leeum/info/visit", urlT:"방문안내"},
+
+    {id:"sema-seosomun", name:"서울시립미술관 서소문본관", area:"서울 중구 덕수궁길", reg:"seoul", cat:"art",
+     ages:["elem","elem_hi","teen"], fee:"free", feeT:"무료 (특별전만 유료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 개관)·1/1", hours:"화~목 10:00–20:00 · 금 21:00 · 주말 18:00(11~2월)",
+     park:"주차 협소(평일 5분 400원)",
+     point:"무료 상설전에 기획전까지, 금요일은 밤 9시까지 해요. 중등은 덕수궁 돌담길·서울도시건축전시관과 이어 걷는 코스로.",
+     url:"https://sema.seoul.go.kr/kr/visit/seosomun", urlT:"관람안내"},
+
+    {id:"kma-museum", name:"국립기상박물관", area:"서울 종로구 송월동", reg:"seoul", cat:"science",
+     ages:["elem","elem_hi","teen"], fee:"free", feeT:"무료",
+     res:"part", resT:"해설만 예약",
+     closed:"월요일(공휴일이면 다음 첫 평일)·1/1·설·추석 당일", hours:"화~일 10:00–18:00 (입장 17:00)",
+     park:"소형 8대·무료(협소)",
+     point:"측우기와 옛 기상 관측 기구 실물, 1932년 기상대 건물(등록문화재)이 그대로예요. 초고학년·중등은 해설(하루 5회, 10·11·14·15·16시)을 들으면 이해가 빨라요.",
+     url:"https://science.kma.go.kr/museum/", urlT:"관람안내"},
+
+    {id:"sca", name:"서울도시건축전시관", area:"서울 중구 시청역", reg:"seoul", cat:"art",
+     ages:["elem_hi","teen"], fee:"free", feeT:"무료",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 다음날)·1/1·설·추석", hours:"10:00–18:00 (토 21:00 · 입장 17:30)",
+     park:"주차 없음(시청역 3번 출구 1분)",
+     point:"서울 도시 모형과 건축 모형이 층마다 — 건축·도시에 관심 있는 초고학년·중등에게 맞아요. 토요일은 밤 9시까지, 덕수궁·시립미술관과 걸어서 이어져요.",
+     url:"https://sca.seoul.go.kr/seoulhour/site/urbanArch/content/visitGuide", urlT:"관람안내"},
+
+    {id:"nmk", name:"국립중앙박물관", area:"서울 용산구 서빙고", reg:"seoul", cat:"museum",
+     ages:["elem","elem_hi","teen"], fee:"free", feeT:"무료 (특별전만 유료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"1/1·설·추석 당일 · 3·6·9·12월 첫 월요일 상설관 휴실", hours:"09:30–17:30 (수·토 21:00 · 입장 30분 전)",
+     park:"주차 유료(60분 1,000원)",
+     point:"반가사유상·금관·청자까지 상설전 39실이 전부 무료. 초고학년·중등은 수·토 야간개장(21시)이 한산해요. 3층 불교조각실 등 일부는 2027-01-28까지 휴실.",
+     url:"https://www.museum.go.kr/", urlT:"관람안내"},
+
+    {id:"warmemo", name:"전쟁기념관", area:"서울 용산구 이태원로", reg:"seoul", cat:"museum",
+     ages:["elem","elem_hi","teen"], fee:"free", feeT:"무료",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(연휴에 끼면 연휴 다음날)·1/1·설·추석 당일", hours:"09:30–17:40 (입장 17:00)",
+     park:"주차 유료(2시간 4,000원)",
+     point:"6·25 전개도와 야외 전투기·전차 실물 — 초4 이상은 정시 해설(무료)을 따라가면 이해가 달라요. 초고학년·중등은 2시간 잡고 천천히.",
+     url:"https://www.warmemo.or.kr/", urlT:"관람안내"},
+
+
+    /* ───────── 서울 (동남·동북) ───────── */
+    {id:"baekje", name:"한성백제박물관·서울백제어린이박물관", area:"서울 송파구 방이동", reg:"seoul", cat:"museum",
+     ages:["toddler","elem","elem_hi","teen"], fee:"free", feeT:"무료",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 개관)·1/1", hours:"09:00–18:00",
+     park:"주차 혼잡(대중교통 권장)",
+     point:"어린이박물관 특별전 'DIMA'가 2027-03-07까지, 본관 상설전시실은 12월 22일 재개관해요. 초고학년·중등은 본관 백제사 전시 + 몽촌토성 산책.",
+     url:"https://baekjemuseum.seoul.go.kr", urlT:"관람안내"},
+
+    {id:"bookmuseum", name:"송파책박물관", area:"서울 송파구 장지동", reg:"seoul", cat:"museum",
+     ages:["elem","elem_hi"], fee:"free", feeT:"무료",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일·1/1·설·추석 당일", hours:"10:00–18:00 (입장 17:30)",
+     park:"95면 (30분 무료, 카드만)",
+     point:"우리나라 첫 공립 책 박물관. 초고학년은 상설전 '책의 역사'와 만들기 프로그램 공지를 확인하고 가세요.",
+     url:"https://www.bookmuseum.go.kr", urlT:"관람안내"},
+
+    {id:"scm", name:"서울상상나라", area:"서울 광진구 어린이대공원", reg:"seoul", cat:"safety",
+     ages:["toddler"], fee:"paid", feeT:"어린이·성인 4,000 (36개월 미만 무료)",
+     res:"need", resT:"예약 권장",
+     closed:"월요일·1/1·설·추석 연휴·보수기간", hours:"10:00–18:00 (입장 17:00)",
+     park:"어린이대공원 주차장(주말 혼잡)",
+     point:"10세 이하 전용 체험관. 물·모래 놀이가 있어 여벌옷을 꼭 챙기세요. 관람일 2주 전 0시 예약.",
+     url:"https://seoulchildrensmuseum.org", urlT:"관람·예약"},
+
+    {id:"gwangnaru", name:"광나루안전체험관", area:"서울 광진구 능동", reg:"seoul", cat:"safety",
+     ages:["elem","elem_hi"], fee:"free", feeT:"무료",
+     res:"need", resT:"사전예약 필수",
+     closed:"월요일·1/1·설·추석 당일", hours:"화~일 09:00–17:00",
+     park:"어린이대공원 주차장",
+     point:"선박 탈출·화재 대피·지진까지 90분 코스. 2020년생(6세)부터 보호자 동반, 초고학년은 심화 코스로 신청하세요.",
+     url:"http://fire.seoul.go.kr/gwangnaru/main/main.do", urlT:"체험 예약"},
+
+    {id:"science-seoul", name:"서울시립과학관", area:"서울 노원구 하계동", reg:"seoul", cat:"science",
+     ages:["toddler","elem","elem_hi","teen"], fee:"free", feeT:"무료 (일부 체험 유료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 화요일)·1/1·설·추석 당일", hours:"09:30–17:30",
+     park:"약 100대뿐이라 대중교통 권장",
+     point:"전 연령 무료인데 전시가 알차요. 체험은 당일 현장 발권기에서만 — 초고학년·중등은 1관 생명·2관 기후에너지·3관 첨단기술 순서로.",
+     url:"https://science.seoul.go.kr", urlT:"관람안내"},
+
+    {id:"raim", name:"서울로봇인공지능과학관", area:"서울 도봉구 창동", reg:"seoul", cat:"science",
+     ages:["elem","elem_hi","teen"], fee:"free", feeT:"무료 (해설·아뜰리에 예약)",
+     res:"part", resT:"해설·아뜰리에만 예약",
+     closed:"월요일·1/1·설·추석 당일", hours:"09:30–17:30",
+     park:"주차장 운영",
+     point:"1층 자율주행 트롤리·로봇 정원은 예약 없이 바로. '안데르센 인사이드 아웃' 기획전은 2027-09-30까지 — 초고학년·중등은 2~4층 로봇·AI 전시 위주로.",
+     url:"https://science.seoul.go.kr/RAIM", urlT:"관람·예약"},
+
+    {id:"sema-buk", name:"서울시립북서울미술관", area:"서울 노원구 중계동", reg:"seoul", cat:"art",
+     ages:["toddler","elem","elem_hi"], fee:"free", feeT:"무료 (특별전 유료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 개관)·1/1", hours:"10:00–20:00 (금 21:00, 토·일 18:00)",
+     park:"주차 가능",
+     point:"지하 어린이갤러리 상설전은 무료·예약 없이. 초고학년은 기획전까지 보고 언덕 공원에서 쉬어요.",
+     url:"https://sema.seoul.go.kr/kr/visit/bukseoul", urlT:"관람안내"},
+
+    /* ───────── 경기 분당·과천 ───────── */
+    {id:"jobworld", name:"한국잡월드 어린이체험관", area:"경기 성남시 분당구 정자동", reg:"gg", cat:"safety",
+     ages:["elem"], fee:"paid", feeT:"어린이 18,000·보호자 9,000",
+     res:"need", resT:"사전예약 필수",
+     closed:"일요일·1/1·설·추석 연휴", hours:"1부 09:30–13:30 / 2부 14:30–18:30",
+     park:"주차 유료",
+     point:"만 4세~초4가 기본 대상이라 초1이 정확히 그 안. 주말엔 일요일이 쉬어서 토요일에 가야 해요.",
+     url:"https://www.koreajobworld.or.kr", urlT:"예약"},
+
+    {id:"pangyo-museum", name:"판교박물관", area:"경기 성남시 분당구 판교동", reg:"gg", cat:"museum",
+     ages:["elem","elem_hi"], fee:"free", feeT:"무료",
+     res:"part", resT:"해설만 예약",
+     closed:"월요일·1/1·설·추석 연휴", hours:"09:00–18:00 (입장 17:30)",
+     park:"주차 가능",
+     point:"판교에서 발굴된 유물 + 돌방 체험. 1시간이면 도는 작은 박물관 — 초고학년은 발굴 유물 설명판을 읽고 다른 곳과 묶으세요.",
+     url:"https://museum.seongnam.go.kr/pangyo/", urlT:"관람안내"},
+
+    {id:"pangyo-eco", name:"판교환경생태학습원", area:"경기 성남시 분당구 삼평동", reg:"gg", cat:"science",
+     ages:["toddler","elem"], fee:"free", feeT:"무료",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 다음날)·1/1·설·추석 연휴", hours:"09:00–18:00 (입장 17:00)",
+     park:"주차 가능",
+     point:"개인은 예약 없이 무료로 전시 관람. 1시간 코스라 비 오는 날 대안으로 딱이에요.",
+     url:"http://ppark.seongnam.go.kr", urlT:"관람안내"},
+
+    {id:"gwacheon-science", name:"국립과천과학관", area:"경기 과천시 상하벌로", reg:"gg", cat:"science",
+     ages:["toddler","elem","elem_hi","teen"], fee:"paid", feeT:"어른 4,000·7~19세 2,000 (7세 미만 무료)",
+     res:"part", resT:"천체투영관만 예약",
+     closed:"월요일(공휴일이면 화요일)·1/1·설·추석", hours:"09:30–17:30 (발권 16:30)",
+     park:"유료 (1일 5,000원)",
+     point:"상설전시는 예약 없이 현장 발권, 천체투영관·천문대만 따로 예약. 초고학년·중등은 우주탐사관·창의나래관까지 하루가 꽉 차요.",
+     url:"https://www.sciencecenter.go.kr", urlT:"관람·예약"},
+
+    {id:"mmca-gwacheon", name:"국립현대미술관 과천", area:"경기 과천시 광명로", reg:"gg", cat:"art",
+     ages:["toddler","elem","elem_hi","teen"], fee:"paid", feeT:"본관 3,000 (24세 이하·어린이미술관 무료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일·1/1", hours:"10:00–18:00 · 어린이미술관 17:30까지",
+     park:"주차 유료(2시간 3,000원)",
+     point:"'오~감각미술관'이 2027-02-21까지 무료. 본관은 3,000원이지만 24세 이하 무료 — 초고학년·중등은 본관과 야외 조각공원 위주로, 대공원역에서 무료 셔틀.",
+     url:"https://mmca.go.kr/gwacheon/", urlT:"관람안내"},
+
+    {id:"gcm", name:"경기도어린이박물관", area:"경기 용인시 기흥구 상갈동", reg:"gg", cat:"museum",
+     ages:["toddler","elem"], fee:"paid", feeT:"4,000 (12개월 미만 무료·월 1·3째 주말 무료)",
+     res:"need", resT:"사전예약 필수",
+     closed:"월요일·1/1·설·추석 당일", hours:"1회차 10:00–13:30 / 2회차 14:00–17:30",
+     park:"주차 가능",
+     point:"3층 '우리는 지구별 친구들' + 튼튼놀이터(키 120cm 이상). 주말은 100% 인터넷 예매, 7일 전부터.",
+     url:"https://gcm.ggcf.kr", urlT:"관람 예매"},
+
+    {id:"stm", name:"삼성화재 모빌리티뮤지엄", area:"경기 용인시 처인구 포곡읍", reg:"gg", cat:"museum",
+     ages:["toddler","elem","elem_hi"], fee:"paid", feeT:"대인 10,000·소인 8,000 (24개월 미만 무료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일·1/1·설·추석 연휴", hours:"평일 09:00–17:00 / 주말 10:00–18:00",
+     park:"무료 200대",
+     point:"자동차 100여 대를 가까이에서 보고, 어린이 교통안전 교육은 평일 회차로 신청해요. 초고학년·중등은 디자인·모터스포츠 전시 위주로.",
+     url:"https://www.stm.or.kr", urlT:"관람안내"},
+
+    {id:"railroad", name:"철도박물관", area:"경기 의왕시 월암동", reg:"gg", cat:"museum",
+     ages:["toddler","elem","elem_hi"], fee:"paid", feeT:"성인 4,000·4~18세 2,000",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일·1/1·설·추석 연휴", hours:"동절기 09:30–17:00 / 하절기 17:30",
+     park:"주차 가능",
+     point:"증기기관차·디젤기관차 실물과 야외 철도차량. 기차 좋아하는 아이는 여기서 안 나와요 — 초고학년은 운전실과 철도 역사관까지.",
+     url:"https://www.railroadmuseum.co.kr", urlT:"관람안내"},
+
+    {id:"namuk", name:"국립농업박물관", area:"경기 수원시 권선구", reg:"gg", cat:"museum",
+     ages:["toddler","elem","elem_hi"], fee:"free", feeT:"무료",
+     res:"part", resT:"어린이박물관만 예약",
+     closed:"월요일(공휴일이면 다음 평일)·1/1·설·추석 당일", hours:"10:00–18:00 (입장 17:00)",
+     park:"주차 가능",
+     point:"어린이박물관은 회차당 55명 예약제(10세 이하). 초고학년은 본관 농업사·스마트팜 전시를 보고 야외 텃밭까지 둘러보세요.",
+     url:"https://www.namuk.or.kr", urlT:"관람·예약"},
+
+    {id:"koreanfolk", name:"한국민속촌", area:"경기 용인시 기흥구 보라동", reg:"gg", cat:"museum",
+     ages:["toddler","elem","elem_hi","teen"], fee:"paid", feeT:"성인 37,000~39,000·아동 30,000~32,000",
+     res:"none", resT:"예약 없이 가능",
+     closed:"연중무휴", hours:"10:00–19:00 (금~일 야간 20:00)",
+     park:"주차장 운영",
+     point:"전통마을 + 놀이시설 + 공연으로 하루가 꽉 차요. 값이 센 편이라 하루 통으로 잡을 때만 — 중등은 금~일 야간(20시)과 전통 공연을 노려요.",
+     url:"https://koreanfolk.co.kr", urlT:"운영·요금"},
+
+    {id:"jobworld-teen", name:"한국잡월드 청소년체험관", area:"경기 성남시 분당구 정자동", reg:"gg", cat:"safety",
+     ages:["elem_hi","teen"], fee:"paid", feeT:"1회차 9,000원 (보호자 입장 무료)",
+     res:"need", resT:"사전예약 필수",
+     closed:"일요일·1/1·설·추석 연휴", hours:"1부 10:00 · 2부 11:20 · 3부 13:20 · 4부 14:40 · 5부 16:00 (각 60분)",
+     park:"주차 유료(일 최대 20,000원)",
+     point:"초5~고3이 실제 직업 현장을 역할연기로 체험해요(43개 체험실). 1회차 9,000원에 체험실 하나 — 아이가 고른 직업 2개를 2회차로 잡으면 만족도가 높아요.",
+     url:"https://www.koreajobworld.co.kr/page.do?id=16&site=2", urlT:"예약·이용안내"},
+
+    /* ───────── 경기 서부·북부 ───────── */
+    /* 부천 — 2026-12-15 인천 권역에서 경기도로 옮김 */
+    {id:"robopark", name:"부천로보파크", area:"경기 부천 원미구 약대동", reg:"gg", cat:"science",
+     ages:["elem","elem_hi"], fee:"paid", feeT:"어린이 3,000·성인 5,000 (부천시민 무료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일·1/1·설·추석 연휴", hours:"10:00–17:00 · 3회차",
+     park:"부천테크노파크 4단지(1시간 무료)",
+     point:"매시 20분에 해설사와 도는 로봇 투어, 마술로봇 공연. 초1이 딱 좋은 크기고, 초고학년은 산업용 로봇 라인과 VR 체험 위주로 봐요.",
+     url:"https://www.robopark.org/ko/contents/RP0101000000.do", urlT:"관람안내"},
+
+    {id:"komacon", name:"한국만화박물관", area:"경기 부천 원미구 상동", reg:"gg", cat:"museum",
+     ages:["elem","elem_hi","teen"], fee:"paid", feeT:"5,000 (부천시민 19세 이하 무료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일·1/1·설·추석 연휴", hours:"10:00–18:00 (입장 17:00)",
+     park:"진흥원 안 무료",
+     point:"만화열람실에서 원하는 만화를 골라 앉아 볼 수 있어요. 만화 좋아하는 초고학년·중등은 여기서 반나절, 4D·3D 극장도 같이 봐요.",
+     url:"https://www.komacon.kr/museum/", urlT:"관람안내"},
+
+    {id:"astro", name:"부천천문과학관", area:"경기 부천 원미구 도당동", reg:"gg", cat:"science",
+     ages:["elem","elem_hi","teen"], fee:"paid", feeT:"천체투영관 성인 4,000·아동 2,000",
+     res:"need", resT:"사전예약 필수",
+     closed:"월요일·법정공휴일 다음날·설·추석", hours:"화~일 09:30–17:30 (금·토 21:30)",
+     park:"전용 주차장 없음",
+     point:"낮엔 태양 흑점, 금·토 밤엔 별자리 강의와 망원경 관측. 네이버로 예약하고 현장 카드결제 — 중등은 밤 프로그램을 목적지로 잡으세요.",
+     url:"https://www.astrobucheon.or.kr/sub/sub0201.php", urlT:"관람·예약"},
+
+    {id:"goyang-cm", name:"고양어린이박물관", area:"경기 고양시 덕양구 화정동", reg:"gg", cat:"museum",
+     ages:["toddler","elem"], fee:"paid", feeT:"1인 5,000 (36개월 미만 무료·고양시민 30%)",
+     res:"need", resT:"100% 온라인 사전예약",
+     closed:"월요일(공휴일이면 화요일)·1/1·설·추석 당일", hours:"1회 10:00–13:30 / 2회 14:00–17:30",
+     park:"부설주차장 유료(관람객 할인) — 주말·공휴일은 대중교통 권장",
+     point:"매달 20일 오전 10시에 다음 달 예매가 열려요 — 주말은 그날 오전에 끝나는 때가 많아요. 초1이면 2부(오후)가 여유롭고, 회차 안에서는 재입장이 돼요. 3호선 화정역에서 걸어 10분.",
+     url:"https://www.goyangcm.or.kr/product/ticketguide", urlT:"예매·이용안내"},
+
+    {id:"mstudio-goyang", name:"현대 모터스튜디오 고양", area:"경기 고양시 일산서구 킨텍스로", reg:"gg", cat:"science",
+     ages:["elem","elem_hi","teen"], fee:"paid", feeT:"상설전시 어린이 5,000·청소년 7,000·성인 10,000 / 4D 4,000",
+     res:"need", resT:"상설전시·4D 사전예약 필수",
+     closed:"월요일·신정·설·추석 당일 및 익일", hours:"전시 09:00–20:00 · 체험전시 10:00–18:20 (주말 19:00)",
+     park:"30분 무료 후 10분당 1,000원 (체험 2시간 무료)",
+     point:"로봇이 차체를 찍고 붙이고 칠하는 공정을 유리 너머로 봐요. 4D라이드까지 하면 통합권 어린이 8,000원. 회차 시작 15분 전에 발권이 마감되니 예약하고 가세요.",
+     url:"https://motorstudio.hyundai.com/goyang/cotn/at/utzInfo.do?strgCd=01", urlT:"운영·요금"},
+
+    {id:"kau-aero", name:"한국항공대 항공우주박물관", area:"경기 고양시 덕양구 화전동", reg:"gg", cat:"science",
+     ages:["elem","elem_hi","teen"], fee:"paid", feeT:"성인 3,000·19세 이하 2,500 (7세 이하 미취학 무료)",
+     res:"part", resT:"A300 견학만 예약",
+     closed:"월요일·법정공휴일·개교기념일(6/16)", hours:"화~일 10:00–17:00 (입장 16:00)",
+     park:"주차 가능",
+     point:"실물 항공기와 조종석, A300 기내 견학(1인 10,000원, 5세~초6)까지 있어요. 견학을 예약하면 박물관 관람은 무료. 무료 도슨트 설명은 10:30·14:30 두 번이에요.",
+     url:"https://college.kau.ac.kr/web/pages/gc65756h.do", urlT:"관람·요금"},
+
+    {id:"nfm-paju", name:"국립민속박물관 파주", area:"경기 파주시 탄현면 헤이리", reg:"gg", cat:"museum",
+     ages:["toddler","elem","elem_hi","teen"], fee:"free", feeT:"무료 (어린이박물관도 무료)",
+     res:"part", resT:"어린이박물관만 예약",
+     closed:"월요일(공휴일이면 다음 평일)·1/1·설·추석 당일", hours:"화~일 10:00–18:00 (입장 17:30) · 어린이박물관 1일 4회",
+     park:"주차 가능",
+     point:"수장고 안으로 들어가 유물을 코앞에서 보는 '열린 수장고'예요. 어린이박물관은 회당 70분·60명 예약제(30일 전부터). 헤이리 예술마을과 붙여 하루 코스로 좋아요.",
+     url:"https://www.nfm.go.kr/home/subIndex/1241.do", urlT:"관람안내"},
+
+    {id:"gm-cave", name:"광명동굴", area:"경기 광명시 가학동", reg:"gg", cat:"safety",
+     ages:["elem","elem_hi","teen"], fee:"paid", feeT:"어른 10,000·청소년 5,000·어린이 3,000 (3세 미만 무료·광명시민 50%)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일", hours:"09:00–18:00 (마지막 입장 17:00)",
+     park:"서문 제1·2주차장 3,000원",
+     point:"동굴 안이 12~15도라 겨울에도 겉옷을 챙겨 입고 들어가요. 조명·미디어아트·황금패로 50~60분. 유모차는 동굴 입구에 맡기고 들어가야 해요.",
+     url:"https://www.gm.go.kr/cv/gc/CVGC_14000.jsp", urlT:"관람·요금"},
+
+    {id:"ggmoma", name:"경기도미술관", area:"경기 안산시 단원구 초지동", reg:"gg", cat:"art",
+     ages:["elem","elem_hi","teen"], fee:"free", feeT:"무료 (기획전에 따라 유료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 다음 평일)·1/1·설·추석 당일", hours:"화~일 10:00–18:00 (입장 17:00)",
+     park:"주차 가능",
+     point:"20주년전 《사랑 노동 아시아하기》가 2027-02-14까지예요. 해설이 무료(36개월 이상·15명·현장접수)라 초고학년·중등에게 특히 좋고, 화랑유원지 산책과 묶기 좋아요.",
+     url:"https://gmoma.ggcf.kr/pages/tour%20guide", urlT:"관람안내"},
+
+    {id:"gg-marine-safety", name:"경기해양안전체험관", area:"경기 안산시 단원구 대부북동", reg:"gg", cat:"safety",
+     ages:["elem","elem_hi","teen"], fee:"paid", feeT:"코스당 5,000 (수조+일반 10,000·미취학 무료·안산시민 50%)",
+     res:"need", resT:"홈페이지 예약 필수(1개월 전~1일 전)",
+     closed:"일요일·공휴일·매월 네 번째 월요일", hours:"09:00–18:00 · 코스별 09:20~17:30 출발",
+     park:"무료",
+     point:"수조체험은 초1부터 되지만 1대1 보호자가 꼭 함께여야 해요(수심 1.8~2.3m). 수영복·수영모·물안경·수건 준비. 일요일이 휴관이라 주말은 토요일만 가능해요.",
+     url:"https://ggmsec.ggbada.co.kr/ggmsec/kor/feel/course/index.do", urlT:"코스 예약"},
+
+    {id:"oido-museum", name:"시흥오이도박물관", area:"경기 시흥시 정왕동 오이도", reg:"gg", cat:"museum",
+     ages:["toddler","elem"], fee:"paid", feeT:"상설전시 무료 · 어린이체험실 1,000",
+     res:"need", resT:"어린이체험실 예약(잔여분 현장)",
+     closed:"월요일·1/1·설·추석 당일", hours:"10:00–18:00 · 체험실 10:30 / 13:30 / 15:30",
+     park:"1시간 무료, 이후 30분당 500원",
+     point:"신석기 패총 유물과 9개 테마 어린이체험실(36개월~9세 권장)이에요. 체험실이 1,000원이라 값이 가볍고, 선사유적공원·전망대 카페까지 걸어서 이어져요.",
+     url:"https://oidomuseum.siheung.go.kr/", urlT:"관람·예약"},
+
+    /* ───────── 경기 동북부(양주·동두천·포천·남양주·의정부·가평·구리) ───────── */
+    {id:"ngcm", name:"경기북부어린이박물관", area:"경기 동두천시 상봉암동", reg:"gg", cat:"museum",
+     ages:["toddler","elem"], fee:"paid", feeT:"1인 4,000 (12개월 미만 무료)",
+     res:"need", resT:"100% 사전예매 필수",
+     closed:"월요일(공휴일이면 개관)·1/1·설·추석 당일", hours:"1회 10:00–12:00 / 2회 13:00–15:00 / 3회 15:30–17:30",
+     park:"주차 가능",
+     point:"특별휴관(2026-12-15까지)이 끝나 12-16에 재개관해요. 관람일 7일 전부터 예매하고 현장 매표는 없어요. 공룡숲·오름숲·바다숲(영아놀이터)까지 있어 초1이면 3회차로 잡아도 짧아요.",
+     url:"https://ngcm.ggcf.kr/pages/ticketing", urlT:"관람예매"},
+
+    {id:"pc-artvalley-star", name:"포천아트밸리 천문과학관", area:"경기 포천시 신북면", reg:"gg", cat:"science",
+     ages:["toddler","elem","elem_hi","teen"], fee:"paid", feeT:"과학관 무료 · 아트밸리 입장 어른 6,000·청소년 4,000·어린이 2,000",
+     res:"none", resT:"예약 없이 가능",
+     closed:"매월 첫째 화요일", hours:"09:30 개관 · 입장 마감 17:00 (토요일 21:00)",
+     park:"아트밸리 제1~5주차장 무료",
+     point:"천문과학관 자체는 무료지만 아트밸리 입장료를 내고 들어가야 해요(미취학·포천시민 무료). 4D영상관은 1층 무인발권기로 1인 4매까지, 정시 상영. 토요일은 밤 9시까지 열려요.",
+     url:"https://artvalley.gxg.kr/star/sub02/sub01.html", urlT:"이용안내"},
+
+    {id:"kna-forest-museum", name:"국립수목원 산림박물관", area:"경기 포천시 소흘읍 광릉", reg:"gg", cat:"science",
+     ages:["toddler","elem","elem_hi","teen"], fee:"paid", feeT:"어른 1,000·어린이 500 (주차 소형 3,000)",
+     res:"need", resT:"차량 사전예약 필수",
+     closed:"월요일·1/1·설·추석 연휴 (12~2월은 일요일도 휴원)", hours:"동절기 09:00–17:00 (입장 16:00)",
+     park:"예약 차량만 진입 · 소형 3,000원",
+     point:"겨울(12~2월)엔 화~토만 열어요 — 일요일에 가면 문이 닫혀요. 차로 가면 주차 예약이 필수이고(대중교통·도보는 예약 없이 입장), 산림박물관은 수목원 안이라 입장료만 내면 무료예요.",
+     url:"https://reservenew.kna.go.kr/intro?menu=4", urlT:"예약·관람안내"},
+
+    {id:"changucchin", name:"양주시립장욱진미술관", area:"경기 양주시 장흥면", reg:"gg", cat:"art",
+     ages:["elem","elem_hi","teen"], fee:"paid", feeT:"어른 5,000·청소년·어린이 1,000 (6세 미만 무료·양주시민 50%)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 다음날)·1/1·설·추석 당일", hours:"화~일 10:00–18:00 (입장 17:00)",
+     park:"관람하면 공영주차장 무료",
+     point:"선이 단순한 장욱진 그림이라 초1도 30분은 집중해서 봐요. 어린이 관람료가 1,000원이고, 옆 장흥조각공원·숲길을 묶으면 반나절이 돼요.",
+     url:"https://www.yangju.go.kr/changucchin/contents.do?key=1989", urlT:"관람안내"},
+
+    {id:"hoeamsa-museum", name:"회암사지박물관", area:"경기 양주시 회암동", reg:"gg", cat:"museum",
+     ages:["elem","elem_hi","teen"], fee:"paid", feeT:"어른 2,000·청소년 1,500·초등 1,000 (6세 미만 무료·양주시민 50%)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일·1/1·설·추석", hours:"동절기(11~2월) 09:00–17:00 (입장 16:00)",
+     park:"주차 가능",
+     point:"조선 최대 사찰이던 회암사 터에서 나온 기와·불상을 봐요. 1시간 남짓이라 가볍고, 박물관 앞 발굴터를 걸으면 '옛날 절이 여기 있었다'가 눈에 들어와요.",
+     url:"https://www.yangju.go.kr/museum/contents.do?key=1612", urlT:"관람안내"},
+
+    {id:"silhak", name:"실학박물관", area:"경기 남양주시 조안면", reg:"gg", cat:"museum",
+     ages:["elem","elem_hi","teen"], fee:"free", feeT:"무료 (주차도 무료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 다음 평일)·1/1·설·추석 당일", hours:"화~일 10:00–18:00 (입장 17:30) · 해설 11:00 · 14:00",
+     park:"무료",
+     point:"다산 정약용 생가 옆 무료 박물관이에요. 정약용이 만든 배다리·거중기 모형을 직접 돌려볼 수 있고, 해설(40분)이 예약 없이 무료예요. 남한강 물길과 붙여 보세요.",
+     url:"https://silhak.ggcf.kr/pages/information", urlT:"관람안내"},
+
+    {id:"nyj-vision", name:"남양주 어린이비전센터", area:"경기 남양주시 진접읍", reg:"gg", cat:"safety",
+     ages:["toddler","elem"], fee:"paid", feeT:"체험전시실 어린이 5,000·13세 이상 2,500 (보호자 2인 무료)",
+     res:"need", resT:"온라인 예매(매달 15일 9시 오픈)",
+     closed:"월요일(공휴일이면 다음날)·1/1·설·추석 당일 및 전일", hours:"화~일 10:00–18:00 (매표 17:00)",
+     park:"주차 가능",
+     point:"체험전시실이 24개월~12세 대상이라 초1이 한가운데예요. 예매는 매달 15일 9시에 다음 달이 열리고, 온라인 마감이면 현장 발권도 없어요. 라바파크·썰매장은 따로 예약.",
+     url:"https://www.ncuc.or.kr/index_children.jsp", urlT:"예약·이용안내"},
+
+    {id:"gp-music-play", name:"가평군 어린이음악놀이터", area:"경기 가평군 가평읍", reg:"gg", cat:"safety",
+     ages:["toddler","elem"], fee:"paid", feeT:"아동·보호자 1인 6,000 (2시간·가평군민 50%)",
+     res:"part", resT:"인터넷 예매(잔여분 현장)",
+     closed:"월요일(공휴일이면 다음 평일)·1/1·설·추석 당일", hours:"1회 10:00–12:00 / 2회 13:00–15:00 / 3회 15:30–17:30",
+     park:"뒤편 공영주차장(주말·공휴일 무료)",
+     point:"0~12세 아동과 보호자만 들어가는 실내 놀이터예요. 2층 뮤직 플레이존에서 소리와 악기를 직접 만지고, 밖 아이누리 놀이터까지 이어져요. 입장할 때 양말을 꼭 챙기세요.",
+     url:"https://sang.gp.go.kr/portal/contents.do?key=2238", urlT:"운영안내"},
+
+    {id:"uijb-artlib", name:"의정부미술도서관", area:"경기 의정부시 민락동", reg:"gg", cat:"art",
+     ages:["toddler","elem","elem_hi"], fee:"free", feeT:"무료",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일·일요일을 뺀 법정공휴일", hours:"전시관 화~일 09:00–18:00 · 자료열람 평일 09:00–21:00",
+     park:"주차 가능",
+     point:"1층 전시관은 무료로 열려 있고, 2층 어린이존에서 미술 그림책을 읽고 그림을 그려요. 비 오는 날 '전시 + 도서관'을 한 번에 해결할 수 있는 곳이에요.",
+     url:"https://www.uilib.go.kr/art/index.do", urlT:"전시·이용안내"},
+
+    {id:"guri-achasan", name:"아차산 고구려유적전시관·고구려대장간마을", area:"경기 구리시 우미내길", reg:"gg", cat:"museum",
+     ages:["elem","elem_hi","teen"], fee:"free", feeT:"무료 (주차 무료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"연중무휴", hours:"11~2월 09:00–17:00 (입장 16:00) · 해설 10:00·13:00·14:30·15:30",
+     park:"무료",
+     point:"1층에서 와당 스크래치·토기 맞추기·고구려 퍼즐을 무료로 해요. 2층 유물관은 작지만 아차산 보루 이야기가 알차요. 야외 마을은 철거돼 지금은 실내 전시관 중심이에요.",
+     url:"https://www.guri.go.kr/main/gbv", urlT:"관람안내"},
+
+    /* ───────── 경기 동부·남부 ───────── */
+    {id:"yp-insect", name:"양평곤충박물관", area:"경기 양평군 옥천면", reg:"gg", cat:"science",
+     ages:["toddler","elem"], fee:"paid", feeT:"일반 3,000·소아·어린이·청소년 2,000 (6세 이하·양평군민 무료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 다음날)·1/1·설·추석", hours:"동절기(11~2월) 09:30–17:00 (입장 16:00)",
+     park:"주차 가능",
+     point:"살아 있는 곤충과 표본, 물속 곤충까지 한자리에서 봐요. 6세 이하가 무료라 둘째와 함께 가기 좋고, 1시간이면 도는 규모라 양평 드라이브에 끼우기 좋아요.",
+     url:"https://www.yp21.go.kr/museumhub/contents.do?key=438", urlT:"관람안내"},
+
+    {id:"jungmisan", name:"중미산천문대", area:"경기 양평군 옥천면 중미산", reg:"gg", cat:"science",
+     ages:["elem","elem_hi","teen"], fee:"paid", feeT:"당일별자리여행 월~목 22,000·금~일 25,000 (36개월 미만 무료)",
+     res:"need", resT:"네이버 예약 필수",
+     closed:"화·수요일(공휴일이면 운영)", hours:"평일 20:30 / 주말 19:20·20:30·21:40·22:50·00:00",
+     park:"무료",
+     point:"천문영상교육 30분 + 망원경 관측 60분, 1시간 30분 코스예요. 흐려서 못 보면 1년짜리 재관측 티켓을 줘요. 밤 8시가 넘으니 초1은 주말·방학에 맞춰 가세요.",
+     url:"https://astrocafe.co.kr/main/main.php", urlT:"예약·관측안내"},
+
+    {id:"kocef-museum", name:"경기도자박물관", area:"경기 광주시 곤지암읍", reg:"gg", cat:"museum",
+     ages:["toddler","elem","elem_hi"], fee:"paid", feeT:"성인 3,000·아동·청소년 2,000 (경기도민 절반·미취학 무료·수요일 무료)",
+     res:"none", resT:"예약 없이 가능(도예체험 현장)",
+     closed:"월요일(공휴일이면 다음날)·1/1·설·추석", hours:"화~일 10:00–18:00 (입장 17:00)",
+     park:"곤지암도자공원 주차장",
+     point:"조선 왕실 백자를 굽던 가마터 위에 세운 박물관이에요. 흙놀이 도예체험(4세 이상)이 상설이고 매주 수요일은 무료 관람. 도자공원 잔디밭에서 뛰어놀기 좋아요.",
+     url:"https://kocef.org/html/?menuid=kcf010202", urlT:"관람안내"},
+
+    {id:"suwon-hwaseong", name:"수원화성박물관", area:"경기 수원시 팔달구", reg:"gg", cat:"museum",
+     ages:["elem","elem_hi","teen"], fee:"paid", feeT:"어른 2,000·청소년 1,000 (어린이 무료·수원시민 할인)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 다음날)", hours:"09:00–18:00 (입장 17:00)",
+     park:"유료 (60분 무료 후 10분당 300원)",
+     point:"정조가 화성을 쌓은 과정과 거중기·화차 모형을 봐요. 어린이는 무료예요. 박물관에서 성곽으로 이어 걸어 방화수류정까지 산책하면 반나절 코스가 돼요.",
+     url:"https://smuseum.suwon.go.kr", urlT:"관람안내"},
+
+    {id:"hs-kids", name:"화성시어린이문화센터", area:"경기 화성시 봉담읍", reg:"gg", cat:"safety",
+     ages:["toddler","elem"], fee:"paid", feeT:"어린이 13,000·보호자 7,000 (화성시민 9,000·4,000)",
+     res:"need", resT:"100% 온라인 사전예약",
+     closed:"월요일(공휴일이면 화요일)·1/1·명절", hours:"1부 09:30–13:30 / 2부 14:30–18:30",
+     park:"수원과학대 주차장(사전등록)",
+     point:"4~12세만 들어가는 14가지 체험전시(공룡·요리·드론·미래자동차)예요. 예매는 매달 15일에 다음 달이 열려요. 값이 센 편이라 하루 통으로 잡을 때 좋아요.",
+     url:"https://childrenjob.hscity.go.kr/index.do", urlT:"예약·이용안내"},
+
+    /* ───────── 충청 ───────── */
+    {id:"nsm", name:"국립중앙과학관", area:"대전 유성구 구성동", reg:"cc", cat:"science",
+     ages:["toddler","elem","elem_hi","teen"], fee:"free", feeT:"무료 (창의나래관·천체관 성인 2,000·어린이 1,000)",
+     res:"part", resT:"유료관만 예약",
+     closed:"월요일·1/1·설·추석 당일 (공휴일에 개관했으면 다음 평일)", hours:"09:30–17:30",
+     park:"유료 (소형 5시간 4,000원)",
+     point:"어린이과학관·자연사관·미래기술관은 무료·예약 없이 들어가요. 초1은 자연사관 공룡과 어린이과학관(90~110분)부터, 창의나래관(7세 이상, 어른 2,000·어린이 1,000)은 회차 예약. 꿈아띠체험관은 6세 이하만이라 초1은 못 들어가요. 주차가 5시간 4,000원이라 화폐박물관과 하루에 묶으세요.",
+     url:"https://www.science.go.kr", urlT:"관람안내"},
+
+    {id:"gongju-museum", name:"국립공주박물관", area:"충남 공주시 웅진동", reg:"cc", cat:"museum",
+     ages:["toddler","elem","elem_hi","teen"], fee:"free", feeT:"무료",
+     res:"part", resT:"어린이체험실 예약",
+     closed:"월요일(공휴일이면 화요일)·1/1·설·추석 당일", hours:"09:00–18:00",
+     park:"무료",
+     point:"무령왕릉 금관과 무덤 벽돌이 실물로 있어요. 웅진백제 어린이 체험실은 6세~초2가 딱이라 초1이 주인공 — 회차당 40분·30명, 관람 7일 전 0시에 온라인 예약(보호자 포함 2~5명).",
+     url:"https://gongju.museum.go.kr", urlT:"관람·예약"},
+
+    {id:"buyeo-museum", name:"국립부여박물관", area:"충남 부여군 부여읍", reg:"cc", cat:"museum",
+     ages:["toddler","elem","elem_hi","teen"], fee:"free", feeT:"무료",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일·1/1·설·추석 당일", hours:"09:00–18:00 (입장 17:30)",
+     park:"무료 (주말 혼잡)",
+     point:"백제금동대향로 실물은 백제대향로관 3층에 있어요. 지금은 상설전시실 개편으로 2027-01-25까지 대향로관과 어린이박물관만 열고, 사비마루 공연장에서 당일 QR 무료입장권을 먼저 받아야 해요(9시에 전 회차 오픈, 선착순).",
+     url:"https://buyeo.museum.go.kr", urlT:"관람안내"},
+
+    {id:"komsco-money", name:"한국조폐공사 화폐박물관", area:"대전 유성구 가정동", reg:"cc", cat:"museum",
+     ages:["elem","elem_hi","teen"], fee:"free", feeT:"무료 (주차도 무료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일·1/1·설·추석 연휴·임시공휴일", hours:"10:00–17:00",
+     park:"무료",
+     point:"돈이 만들어지는 과정을 기계 실물로 봐요 — 주화 압인, 지폐 인쇄. 옛 화폐와 세계 100여 나라 돈까지. 초1은 기념주화와 저금통 전시, 초고학년은 위조방지 장치와 화폐사. 1시간 남짓이라 국립중앙과학관과 같은 날 묶기 좋아요(차로 5분).",
+     url:"https://museum.komsco.com", urlT:"관람안내"},
+
+    {id:"djstar", name:"대전시민천문대", area:"대전 유성구 신성동", reg:"cc", cat:"science",
+     ages:["elem","elem_hi","teen"], fee:"free", feeT:"무료 (관람·주차 모두)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일·공휴일 다음날·설·추석·신정 연휴", hours:"14:00–22:00 (18~19시 전시실만)",
+     park:"무료",
+     point:"해가 진 뒤에 여는 천문대라 하루 일정의 마지막 코스. 천체투영관 별자리 설명(만 5세 이상)과 옥상 망원경 관측이 무료예요. 화·토 저녁 8시 별 음악회는 만 7세부터 — 초1은 경계선이라 이른 회차 관측실부터 보세요. 흐리면 관측 대신 실내 프로그램.",
+     url:"https://www.djstar.kr", urlT:"관람안내"},
+
+    {id:"independence-hall", name:"독립기념관", area:"충남 천안시 목천읍", reg:"cc", cat:"museum",
+     ages:["elem","elem_hi","teen"], fee:"free", feeT:"무료 (주차 소형 2,000원)",
+     res:"part", resT:"체험관·해설 예약",
+     closed:"월요일(공휴일이면 개관)·1/1·설·추석 당일", hours:"09:30–17:00 (11~2월) / 18:00 (3~10월)",
+     park:"소형 2,000원 (1,224면)",
+     point:"겨레의집 옆 함께하는 독립운동 체험관이 아이용 핵심 — 무료지만 온라인 사전예약이 우선이고 체험카드·독도 VR은 각 2,000원. 1~7관을 다 보면 3시간이 넘으니 초1은 3·5관과 야외 태극기마당, 관람열차로 끊는 게 좋아요.",
+     url:"https://i815.or.kr", urlT:"관람안내"},
+
+    {id:"cn-safety", name:"충청남도안전체험관", area:"충남 천안시 동남구 유량동", reg:"cc", cat:"safety",
+     ages:["toddler","elem","elem_hi"], fee:"free", feeT:"무료 (주차도 무료)",
+     res:"need", resT:"사전예약 필수",
+     closed:"월요일(공휴일이면 다음날)·1/1·설·추석 연휴", hours:"09:30–17:00 · 체험 10:00–15:50",
+     park:"무료 (55대)",
+     point:"어린이 체험관(4~7세)은 초1이 마지막 학년 — 60분 코스로 화재 대피와 지진을 몸으로 배워요. 사회·자연재난관은 8세 이상이라 학년이 오르면 코스가 확 넓어져요. 전부 무료지만 인터넷 사전예약 필수, 매달 1일 10시에 다음 달 예약이 열려요.",
+     url:"https://safe.cn119.go.kr", urlT:"체험 예약"},
+
+    {id:"cheongju-museum", name:"국립청주박물관", area:"충북 청주시 상당구 명암동", reg:"cc", cat:"museum",
+     ages:["toddler","elem","elem_hi","teen"], fee:"free", feeT:"무료",
+     res:"part", resT:"어린이박물관 예약",
+     closed:"월요일(공휴일이면 다음 평일)·1/1·설·추석 당일", hours:"09:00–18:00 · 어린이박물관 09:30–17:30",
+     park:"무료",
+     point:"어린이박물관 국가유산 속 금속 이야기는 미취학~초등 대상, 무료지만 온라인 예약(잔여분은 현장 키오스크). 야외 어린이놀이터 메가슬라이드가 9m라 박물관+놀이터로 반나절. 미술실·금관실은 12/27까지 휴실하고 12/29 재개관 예정이에요.",
+     url:"https://cheongju.museum.go.kr", urlT:"관람·예약"},
+
+    {id:"sejong-child", name:"국립어린이박물관", area:"세종 어울누리로", reg:"cc", cat:"museum",
+     ages:["toddler","elem"], fee:"free", feeT:"무료 (기획전 2,000원)",
+     res:"need", resT:"사전예약 필수",
+     closed:"월요일(공휴일이면 다음 평일)·1/1·설·추석 전날·당일", hours:"09:30–17:30 · 1회차 09:30–13:00 / 2회차 14:00–17:30",
+     park:"주차장 운영",
+     point:"2023년 12월 국립박물관단지 1호로 개관. 상설전시가 무료인데 회차제 온라인 예약이 필수고 잔여석만 현장 발권이에요. 지금은 상설전시2 <도시에 살아요>가 12/21까지 휴실이라 1관과 아뜰리에 위주로 보게 돼요.",
+     url:"https://child.nmcik.or.kr", urlT:"관람·예약"},
+
+    /* ───────── 강원 ───────── */
+    {id:"ani-museum", name:"춘천 애니메이션박물관·토이로봇관", area:"강원 춘천시 서면", reg:"gw", cat:"museum",
+     ages:["toddler","elem","elem_hi","teen"], fee:"paid", feeT:"통합 7,000 (춘천시민 5,000·24개월 미만 무료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 다음날)·1/1·설·추석 당일", hours:"10:00–18:00 (입장 17:00)",
+     park:"무료",
+     point:"두 관이 한 표. 옛 만화영화 상영관과 캐릭터 조형물, 로봇·피규어까지 1시간 30분~2시간이 훅 가요. 초1은 토이로봇관 로봇 시연과 캐릭터 포토존, 초고학년은 셀·스톱모션 같은 제작 원리. 오후 4시 전에 들어가야 다 봐요.",
+     url:"https://www.gica.or.kr/Ani/M10000/M10100/html", urlT:"관람안내"},
+
+    {id:"chuncheon-museum", name:"국립춘천박물관", area:"강원 춘천시 우석로", reg:"gw", cat:"museum",
+     ages:["toddler","elem","elem_hi","teen"], fee:"free", feeT:"무료",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 다음 평일)·1/1·설·추석 당일", hours:"09:00–18:00 · 어린이박물관 09:30–17:30",
+     park:"무료",
+     point:"중앙홀 28m LED 실감영상 <지금 여기, 休>가 매시 정각 27분 — 계단에 앉아 모란꽃과 관동팔경을 봐요. 어린이박물관은 상시 입장(무료)이라 예약 없이 들어가고, 애니메이션박물관과 차로 20분이라 하루에 묶기 좋아요.",
+     url:"https://chuncheon.museum.go.kr", urlT:"관람안내"},
+
+    {id:"safetown365", name:"태백 365세이프타운", area:"강원 태백시 장성동", reg:"gw", cat:"safety",
+     ages:["elem","elem_hi","teen"], fee:"paid", feeT:"365안전체험권 22,000 (키즈랜드·챌린지 별도)",
+     res:"part", resT:"단체만 예약",
+     closed:"월요일(공휴일이면 다음날)", hours:"09:00–18:00 (점심 12–13시, 체험 4시간)",
+     park:"무료",
+     point:"국내 최대 안전테마파크. 지진·화재·태풍·교통을 실제 세트에서 겪어요(48개월·키 100cm 미만 불가). 초1은 소방안전(초등 이상, 2,000원)과 교통안전 일부까지, 챌린지월드는 키 145cm부터라 아직 못 타요. 하루를 통으로 잡고 가세요.",
+     url:"https://www.taebaek.go.kr/365safetown", urlT:"관람·요금"},
+
+    {id:"taebaek-paleo", name:"태백고생대자연사박물관", area:"강원 태백시 태백로", reg:"gw", cat:"museum",
+     ages:["toddler","elem","elem_hi"], fee:"paid", feeT:"어른 2,000·청소년 1,500·어린이 1,000 (7세 이하 무료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일", hours:"09:00–18:00 (매표 17:00)",
+     park:"무료",
+     point:"박물관 마당이 고생대 지층 그 자리 — 삼엽충·필석 화석을 직접 만지고 두드려 찾는 야외 체험장이 있어요. 초1은 화석 발굴 체험, 초고학년은 지층 단면과 고생대 바다 생물. 365세이프타운과 차로 15분이에요.",
+     url:"https://tour.taebaek.go.kr/tpmuseum", urlT:"관람안내"},
+
+    {id:"mountain-museum", name:"국립산악박물관", area:"강원 속초시 노학동", reg:"gw", cat:"museum",
+     ages:["toddler","elem","elem_hi","teen"], fee:"free", feeT:"무료 (일부 체험만 유료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 개관)·1/1·설·추석 연휴", hours:"09:00–18:00 (입장 17:30)",
+     park:"무료",
+     point:"3m 인공암벽을 장비 없이 오르는 산악체험실이 무료·예약 없이 — 초1이 제일 좋아하는 곳이에요. 고산체험(빙벽·고소)만 따로 예약. 설악산 오르기 전후로 1시간 들르기 좋아요.",
+     url:"https://komount.or.kr/san/", urlT:"관람안내"},
+
+    {id:"ojukheon", name:"오죽헌·강릉시립박물관", area:"강원 강릉시 죽헌동", reg:"gw", cat:"museum",
+     ages:["toddler","elem","elem_hi"], fee:"paid", feeT:"어른 3,000·청소년 2,000·어린이 1,000 (6세 이하 무료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"연중무휴 (1/1·설·추석 당일은 오죽헌만 개방)", hours:"09:00–18:00 (매표 17:00)",
+     park:"무료",
+     point:"신사임당이 율곡을 낳은 500년 집. 마당이 넓어 뛰어도 되고 같은 표로 시립박물관·어린이박물관·화폐전시관까지 봐요. 율곡기념관은 12/16까지 임시 휴관. 해설 시간을 맞추면 초등 아이가 훨씬 재밌어해요.",
+     url:"http://gangneung.go.kr/museum/", urlT:"관람안내"},
+
+    {id:"haslla", name:"하슬라아트월드", area:"강원 강릉시 강동면", reg:"gw", cat:"art",
+     ages:["toddler","elem","elem_hi","teen"], fee:"paid", feeT:"일반권 어른 17,000·청소년 13,000·어린이 11,000",
+     res:"none", resT:"예약 없이 가능",
+     closed:"연중무휴", hours:"09:00–18:00",
+     park:"무료",
+     point:"바닷가 언덕에 붙은 미술관+조각공원+피노키오 박물관. 야외 조각과 바다 전망이 좋아 사진이 잘 나와요. 값이 센 편(어린이 11,000)이라 날 좋은 날 하루 코스로 잡고, 계단이 많아 유모차는 힘들어요.",
+     url:"https://www.museumhaslla.com", urlT:"관람안내"},
+
+    {id:"byeolmaro", name:"영월 별마로천문대", area:"강원 영월군 영월읍", reg:"gw", cat:"science",
+     ages:["elem","elem_hi","teen"], fee:"paid", feeT:"어른 7,000·청소년 6,000·어린이 5,000 (6세 이하 무료)",
+     res:"need", resT:"사전예약 필수",
+     closed:"월요일·공휴일 다음날·1/1·설·추석 당일", hours:"14:00–22:00 (10~3월, 매표 20:50)",
+     park:"무료 (소형 50대)",
+     point:"해발 800m 산 위 천문대 — 망원경으로 달·행성·성단을 직접 봐요(6세 이상, 보호자 동반). 100% 온라인 예약제라 날짜와 회차를 미리 잡고, 흐리면 관측 대신 별자리 강의로 바뀌어요. 겨울엔 방한복 필수.",
+     url:"http://www.yao.or.kr", urlT:"관람·예약"},
+
+    /* ───────── 전라 ───────── */
+    {id:"gj-science", name:"국립광주과학관", area:"광주 북구 첨단과기로", reg:"jl", cat:"science",
+     ages:["toddler","elem","elem_hi","teen"], fee:"paid", feeT:"본관 어른 3,000·어린이 2,000 (6세 이하 무료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 다음날)·1/1·설·추석 당일", hours:"09:30–17:30 (발권 16:30)",
+     park:"유료 (1일 2,000원)",
+     point:"어린이과학관은 7세 이하 전용 — 초1이 즐길 수 있는 마지막 해예요. 유아놀이터(1,000원, 90분 4회차)와 본관 4D·천체투영관까지. 본관+어린이과학관+인공지능관을 트리플패스(어른 5,000)로 묶으면 싸요.",
+     url:"https://www.sciencecenter.or.kr", urlT:"관람·요금"},
+
+    {id:"acc-child", name:"국립아시아문화전당 어린이문화원", area:"광주 동구 문화전당로", reg:"jl", cat:"museum",
+     ages:["toddler","elem","elem_hi"], fee:"paid", feeT:"어린이체험관 5,000 (유아놀이터·도서관 무료)",
+     res:"need", resT:"사전예약 필수",
+     closed:"월요일(공휴일이면 다음 평일)·1/1", hours:"10:00–18:00 (입장 17:00)",
+     park:"유료 (어린이체험관 이용 시 3시간 무료)",
+     point:"어린이체험관은 4~14세가 아시아의 집·시장·놀이를 직접 체험해요(회차 90분, 온라인 예약 후 잔여석 현장). 유아놀이터와 와글와글 도서관은 무료·자유 이용. 광주 도심 한복판이라 비 오는 날 실내 코스로 최고.",
+     url:"https://www.accf.or.kr/main/children", urlT:"관람·예약"},
+
+    {id:"jeonju-museum", name:"국립전주박물관", area:"전북 전주시 완산구 쑥고개로", reg:"jl", cat:"museum",
+     ages:["toddler","elem","elem_hi","teen"], fee:"free", feeT:"무료",
+     res:"none", resT:"예약 없이 가능",
+     closed:"1/1·설·추석 당일 (월요일은 개관, 임시휴관은 따로 공지)", hours:"10:00–18:00 · 어린이박물관 10:00–17:30",
+     park:"무료 (159대)",
+     point:"월요일에도 여는 몇 안 되는 국립박물관. 어린이박물관은 개인이면 예약 없이 자유관람(점검 12~13시·15~15:30). 초1은 문방탈출 같은 상설 체험, 초고학년은 전주·완주 출토 유물과 기획전. 12/14는 임시휴관이었어요.",
+     url:"https://jeonju.museum.go.kr", urlT:"관람안내"},
+
+    {id:"gyeonggijeon", name:"경기전·어진박물관", area:"전북 전주시 완산구 태조로", reg:"jl", cat:"museum",
+     ages:["elem","elem_hi","teen"], fee:"paid", feeT:"어른 3,000·청소년 2,000·어린이 1,000 (6세 이하 무료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"경기전 연중무휴 · 어진박물관 1/1", hours:"09:00–18:00 (11~2월) · 여름 20:00까지",
+     park:"전용 없음 · 한옥마을 공영주차(제4공영은 무료)",
+     point:"태조 이성계의 초상(어진)을 모신 사당과 국내 유일의 어진 전문 박물관이 한 표. 초1은 어진 속 왕의 옷 색과 가마(신연) 실물, 초고학년은 실감영상과 조선 왕 초상 7점. 보고 나서 한옥마을·전동성당까지 걸어요.",
+     url:"https://jeonju.go.kr/eojinmuseum", urlT:"관람안내"},
+
+    {id:"iksan-museum", name:"국립익산박물관", area:"전북 익산시 금마면", reg:"jl", cat:"museum",
+     ages:["elem","elem_hi","teen"], fee:"free", feeT:"무료",
+     res:"part", resT:"어린이박물관 예약",
+     closed:"월요일(공휴일이면 다음 평일)·1/1·설·추석 당일", hours:"09:00–18:00 · 어린이박물관 10:00–16:50",
+     park:"무료 (일반 69대)",
+     point:"미륵사지 석탑(국보) 바로 옆. 어린이박물관은 7~10세를 주 대상으로 만든 공간이라 초1이 정확히 타깃 — 회차당 50분·5회차, 1일 전까지 예약(잔여석 현장). 금제 사리장엄구 실물도 꼭 보세요.",
+     url:"https://iksan.museum.go.kr", urlT:"관람·예약"},
+
+    {id:"naju-museum", name:"국립나주박물관", area:"전남 나주시 반남면", reg:"jl", cat:"museum",
+     ages:["toddler","elem","elem_hi","teen"], fee:"free", feeT:"무료",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일·1/1·설·추석 당일", hours:"09:00–18:00 · 어린이박물관 10:00–17:30 (12~13시 쉼)",
+     park:"무료 (넓음)",
+     point:"영산강 유역의 독무덤(옹관 고분) 이야기. 어린이박물관은 6세~초등 저학년 대상, 개인은 예약 없이 들어가요(양말 착용). 넓고 한적해 뛰어놀기 좋고 실감콘텐츠관도 무료.",
+     url:"https://naju.museum.go.kr", urlT:"관람안내"},
+
+    {id:"seamuse-mokpo", name:"국립해양유물전시관(수중유산박물관)", area:"전남 목포시 남농로", reg:"jl", cat:"museum",
+     ages:["toddler","elem","elem_hi","teen"], fee:"free", feeT:"무료",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일", hours:"09:00–18:00 (입장 17:00)",
+     park:"주차장 운영",
+     point:"바닷속에서 건진 신안선과 800년 전 화물, 실물 크기 전통배가 야외에 있어요. 어린이체험관 <바다야 놀자!>는 10:00–16:30 무료 — AR 모래놀이·유물 탐사 게임·장터 놀이. 목포 갓바위문화타운이라 옆에 남농기념관·자연사박물관도 있어요.",
+     url:"https://seamuse.go.kr/mokpo/main", urlT:"관람안내"},
+
+    {id:"jb-child", name:"전북특별자치도 어린이창의체험관", area:"전북 전주시 덕진구 보훈누리로", reg:"jl", cat:"safety",
+     ages:["toddler","elem"], fee:"paid", feeT:"3,000 (36개월 이하 무료)",
+     res:"need", resT:"사전예약 필수",
+     closed:"월요일(공휴일이면 다음날)·1/1·설·추석 당일", hours:"10:20–11:50 / 13:30–15:00 / 15:40–17:10 (90분)",
+     park:"주차장 운영",
+     point:"25개 상설체험(직업·과학·요리·건축)을 90분 안에 골라서 해요. 10세 이하는 보호자 동반 필수. 온라인 예매 우선·잔여분 현장 발권이라 주말엔 미리 잡고, 시작 10분 전부터 발권해요.",
+     url:"https://www.jbchild.kr", urlT:"입장안내"},
+
+    /* ───────── 경상 ───────── */
+    {id:"busan-science", name:"국립부산과학관", area:"부산 기장군 기장읍", reg:"gs", cat:"science",
+     ages:["toddler","elem","elem_hi","teen"], fee:"paid", feeT:"상설 어른 3,000·청소년 2,000 (6세 이하 무료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 다음날)·1/1·설·추석 당일", hours:"09:30–17:30 (발권 16:30)",
+     park:"유료 (1일 2,000원)",
+     point:"자동차·항공우주·선박·에너지 — 부산 산업을 그대로 체험으로 옮긴 상설관. 초1은 어린이과학관(2,000원)과 꼬마기차, 초고학년은 항공우주·의과학 쪽. 새싹누리관은 6세 이하 전용이라 동생이 있을 때만.",
+     url:"https://www.sciport.or.kr", urlT:"관람·예약"},
+
+    {id:"mmk", name:"국립해양박물관", area:"부산 영도구 해양로", reg:"gs", cat:"museum",
+     ages:["toddler","elem","elem_hi","teen"], fee:"free", feeT:"무료 (4D영상관 5,000원)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 다음 평일)", hours:"화~금 09:00–18:00 · 토·일·공휴일 19:00",
+     park:"유료 (3시간 2,000원)",
+     point:"3층 수족관과 어린이박물관이 모두 무료 — 부산에서 돈 안 드는 최고 실내 코스. 어린이박물관은 6~10세 대상인데 지금은 누리집 중단 기간(12/28까지)이라 2층 안내데스크에서 현장 선착순 접수해요. 4D영상관만 유료.",
+     url:"https://www.mmk.or.kr", urlT:"관람안내"},
+
+    {id:"daegu-science", name:"국립대구과학관", area:"대구 달성군 유가읍", reg:"gs", cat:"science",
+     ages:["elem","elem_hi","teen"], fee:"paid", feeT:"상설 어른 3,000·소인 2,000 (6세 이하 무료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 다음날)·1/1·설·추석 당일", hours:"09:30–17:30 (매표 16:30)",
+     park:"유료 (2,000원)",
+     point:"꿈나무과학관 아이들월드는 초6 이하 전용(3,000원)이라 초1이 제일 신나요. 본관은 다 보면 6시간이 넘는 규모 — 초1은 아이들월드와 1층 상설, 초고학년은 4D·천체투영관까지. 매표소가 본관 1층으로 옮겼어요.",
+     url:"https://www.dnsm.or.kr", urlT:"관람·요금"},
+
+    {id:"gyeongju-museum", name:"국립경주박물관", area:"경북 경주시 일정로", reg:"gs", cat:"museum",
+     ages:["toddler","elem","elem_hi","teen"], fee:"free", feeT:"무료 (주차만 유료)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"1/1·설·추석 당일 (3·6·9·12월 둘째 월요일은 전시관 휴실)", hours:"10:00–18:00 (입장 17:30)",
+     park:"유료 (2시간 2,300원, 20분 미만 무료)",
+     point:"금관·천마도·성덕대왕신종까지 신라 실물이 전부 무료. 어린이박물관은 리모델링으로 2025년 7월부터 휴관 중(재개 별도 공지)이라 본관 신라역사관 위주로 봐요. 주차는 2026년 9월부터 유료 — 길 건너 동궁과월지 주차장(무료·도보 7분)에 대고 야경까지 보세요.",
+     url:"https://gyeongju.museum.go.kr", urlT:"관람안내"},
+
+    {id:"jinju-museum", name:"국립진주박물관", area:"경남 진주시 남강로(진주성)", reg:"gs", cat:"museum",
+     ages:["elem","elem_hi","teen"], fee:"paid", feeT:"진주성 입장료 어른 2,000·청소년 1,000·초등 600",
+     res:"none", resT:"예약 없이 가능",
+     closed:"월요일(공휴일이면 다음 평일)·1/1·설·추석 당일", hours:"09:00–18:00 (입장 17:30)",
+     park:"진주성 공영주차장",
+     point:"진주성 안에 있어 박물관과 성곽 산책이 한 코스. 임진왜란 특화라 논개·촉석루·3D 진주성 전투 영상이 초고학년에 맞아요. 초1은 야외 활쏘기와 성벽 오르기를 목표로. 박물관은 무료지만 진주성 입장료는 내야 해요.",
+     url:"https://jinju.museum.go.kr", urlT:"관람안내"},
+
+    {id:"gimhae-museum", name:"국립김해박물관", area:"경남 김해시 가야의길", reg:"gs", cat:"museum",
+     ages:["toddler","elem","elem_hi","teen"], fee:"free", feeT:"무료",
+     res:"part", resT:"어린이박물관 예약",
+     closed:"월요일(공휴일이면 다음 평일)·1/1·설·추석 당일", hours:"09:00–18:00 · 어린이박물관 10:00–17:50",
+     park:"무료",
+     point:"가야 철기와 금관, 수로왕 이야기. 어린이박물관은 6~10세 대상 50분 7회차, 온라인 예약(관람 30일 전~1일 전) 후 잔여석 현장 — 초1이 정확히 그 안이에요. 낙동강변이라 보고 나서 산책까지.",
+     url:"https://gimhae.museum.go.kr", urlT:"관람·예약"},
+
+    {id:"andong-museum", name:"안동시립박물관", area:"경북 안동시 민속촌길", reg:"gs", cat:"museum",
+     ages:["elem","elem_hi","teen"], fee:"free", feeT:"무료 (2021년부터)",
+     res:"none", resT:"예약 없이 가능",
+     closed:"1/1·설·추석 당일", hours:"09:00–18:00 (입장 17:30)",
+     park:"무료",
+     point:"옛 이름이 안동민속박물관 — 하회탈과 서원, 종가 살림살이가 한자리에. 초1은 탈 전시와 야외 민속마을(민속촌은 별도 입장료), 초고학년은 퇴계·서애 종가 문서. 하회마을과 차로 20분이에요.",
+     url:"https://www.andong.go.kr/fm/main.do", urlT:"관람안내"},
+
+    {id:"ulsan-safety", name:"울산안전체험관", area:"울산 북구 산하중앙2로", reg:"gs", cat:"safety",
+     ages:["toddler","elem","elem_hi","teen"], fee:"free", feeT:"무료 (주차도 무료)",
+     res:"need", resT:"사전예약 필수",
+     closed:"월요일·법정공휴일", hours:"09:30–17:00",
+     park:"무료 (넓음)",
+     point:"1층 어린이안전마을은 5~7세 전용 — 초1이 마지막 해예요. 2층 생활안전은 5세 이상, 3층 재난안전은 8세 이상이라 학년이 오르면 쓸 수 있는 층이 넓어져요. 전부 무료, 체험 전날 18시까지 인터넷 예약.",
+     url:"https://fire.ulsan.go.kr/safety/", urlT:"체험 예약"},
+
+    {id:"ulsan-museum", name:"울산박물관", area:"울산 남구 두왕로", reg:"gs", cat:"museum",
+     ages:["toddler","elem","elem_hi","teen"], fee:"free", feeT:"무료 (라이징포트 어른 10,000·어린이 5,000)",
+     res:"part", resT:"어린이박물관 예약",
+     closed:"월요일(공휴일이면 다음 평일)·1/1", hours:"09:00–18:00 (입장 17:30)",
+     park:"무료 (126대)",
+     point:"1층 어린이박물관은 초등 이하만 — 성곽 미끄럼틀, 고인돌 옮기기, 고래 헤엄치기로 50분이 짧아요(7회차, 30일~3일 전 예약, 잔여석 현장). 반구대암각화 실감영상(시간당 3회)도 무료.",
+     url:"https://www.ulsan.go.kr/s/museum/main.ulsan", urlT:"관람안내"}
+
+  ];
+
+  var TODAY = (function(){
+    var d = new Date(), p = function(n){return (n<10?"0":"")+n;};
+    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+  })();
+
+  var state = {reg:"all", cat:"all", age:"all", conds:[], q:""};
+
+  /* ---------- 저장된 필터 복원 ---------- */
+  try{
+    var s = JSON.parse(sessionStorage.getItem("places_filters")||"null");
+    if(s && typeof s === "object"){
+      if(typeof s.reg === "string") state.reg = normReg(s.reg);
+      if(typeof s.cat === "string") state.cat = s.cat;
+      if(typeof s.age === "string") state.age = (s.age === "all" || AGE_KEYS.indexOf(s.age) > -1) ? s.age : "all";
+      if(Array.isArray(s.conds)) state.conds = s.conds.filter(function(c){return ["free","need","visited"].indexOf(c)>-1;});
+      if(typeof s.q === "string") state.q = s.q;
+    }
+  }catch(e){}
+
+  function saveState(){
+    try{ sessionStorage.setItem("places_filters", JSON.stringify(state)); }catch(e){}
+  }
+
+  function getStamp(id){ try{ return localStorage.getItem("stamp_"+id); }catch(e){ return null; } }
+  function setStamp(id){ try{ localStorage.setItem("stamp_"+id, TODAY); }catch(e){} }
+  function clearStamp(id){ try{ localStorage.removeItem("stamp_"+id); }catch(e){} }
+  function getStampPhoto(id){ try{ return localStorage.getItem("stamp_photo_"+id); }catch(e){ return null; } }
+  function setStampPhoto(id, dataUrl){ try{ localStorage.setItem("stamp_photo_"+id, dataUrl); return true; }catch(e){ return false; } }
+  function clearStampPhoto(id){ try{ localStorage.removeItem("stamp_photo_"+id); }catch(e){} }
+  function getMemo(id){ try{ var v = localStorage.getItem("memo_"+id); return v === null ? "" : v; }catch(e){ return ""; } }
+  function setMemo(id, v){
+    try{
+      if(v && v.trim() !== "") localStorage.setItem("memo_"+id, v);
+      else localStorage.removeItem("memo_"+id);
+    }catch(e){}
+  }
+
+  function esc(t){
+    return String(t).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function shortDate(v){
+    if(!v || v === "1") return "";
+    var m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? (parseInt(m[2],10) + "." + parseInt(m[3],10)) : "";
+  }
+
+  /* ---------- 칩 ---------- */
+  var regChips = document.getElementById("regChips");
+  var catChips = document.getElementById("catChips");
+  var condChips = document.getElementById("condChips");
+  var ageChips = document.getElementById("ageChips");
+
+  function buildFilters(){
+    Object.keys(REG).forEach(function(k){
+      regChips.appendChild(chipEl(REG[k].label, k, state.reg === k));
+    });
+    Object.keys(CAT).forEach(function(k){
+      catChips.appendChild(chipEl(CAT[k].label, k, state.cat === k));
+    });
+    condChips.appendChild(chipEl("무료", "free", state.conds.indexOf("free") > -1, "cond"));
+    condChips.appendChild(chipEl("사전예약 필요", "need", state.conds.indexOf("need") > -1, "cond"));
+    condChips.appendChild(chipEl("가본 곳", "visited", state.conds.indexOf("visited") > -1, "cond"));
+    AGE_KEYS.forEach(function(k){
+      ageChips.appendChild(chipEl(AGE_NAME[k], k, state.age === k));
+    });
+  }
+
+  function chipEl(label, value, pressed, cls){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (cls ? " " + cls : "");
+    b.setAttribute("aria-pressed", pressed ? "true" : "false");
+    b.dataset.value = value;
+    b.textContent = label;
+    return b;
+  }
+
+  function syncChips(){
+    [regChips, catChips, ageChips].forEach(function(row){
+      Array.prototype.forEach.call(row.children, function(b){
+        b.setAttribute("aria-pressed", b.dataset.value === state[row === regChips ? "reg" : row === catChips ? "cat" : "age"] ? "true" : "false");
+      });
+    });
+    Array.prototype.forEach.call(condChips.children, function(b){
+      b.setAttribute("aria-pressed", state.conds.indexOf(b.dataset.value) > -1 ? "true" : "false");
+    });
+  }
+
+  /* ---------- 카드 ---------- */
+  var grid = document.getElementById("grid");
+  var cards = {};
+
+  function factsHtml(d){
+    var rows = "";
+    if(d.feeT) rows += '<div><dt>요금</dt><dd>' + esc(d.feeT) + '</dd></div>';
+    rows += '<div><dt>휴관</dt><dd>' + esc(d.closed) + '</dd></div>';
+    rows += '<div><dt>시간</dt><dd>' + esc(d.hours) + '</dd></div>';
+    if(d.park) rows += '<div><dt>주차</dt><dd>' + esc(d.park) + '</dd></div>';
+    return '<dl class="facts">' + rows + '</dl>';
+  }
+
+  function resClass(r){ return r === "need" ? "need" : r === "part" ? "part" : "none"; }
+
+  function makeCard(d){
+    var visited = !!getStamp(d.id);
+    var memo = getMemo(d.id);
+    var el = document.createElement("article");
+    el.className = "card" + (visited ? " visited" : "");
+    el.dataset.id = d.id;
+    el.dataset.reg = d.reg;
+    el.dataset.cat = d.cat;
+    el.dataset.age = d.ages.join(" ");
+    el.dataset.fee = d.fee;
+    el.dataset.res = d.res;
+
+    el.innerHTML =
+      '<div class="ink" title="눌러서 크게 보기"><img alt="사진 스탬프"><b>다녀옴</b><em></em></div>' +
+      '<div class="card-head">' +
+        '<span class="cat ' + d.cat + '" aria-hidden="true">' + CAT[d.cat].svg + '</span>' +
+        '<div><h3>' + esc(d.name) + '</h3><p class="area">' + esc(d.area) + '</p></div>' +
+      '</div>' +
+      '<div class="badges">' +
+        '<span class="b ' + (d.fee === "free" ? "free" : "paid") + '">' + (d.fee === "free" ? "무료" : "유료") + '</span>' +
+        '<span class="b ' + resClass(d.res) + '">' + esc(d.resT) + '</span>' +
+        '<span class="b age">' + (d.ages.length === AGE_KEYS.length ? "전 연령" : d.ages.map(function(a){return AGE_BADGE[a];}).join("·")) + '</span>' +
+      '</div>' +
+      factsHtml(d) +
+      '<p class="point"><b>관람 포인트</b>' + esc(d.point) + '</p>' +
+      '<div class="rowline"></div>' +
+      '<div class="memo">' +
+        '<span class="pen" aria-hidden="true">✎</span>' +
+        '<input type="text" maxlength="80" placeholder="한 줄 메모 (예: 2시간 걸림, 주차 어려움)" ' +
+          'aria-label="' + esc(d.name) + ' 메모" value="' + esc(memo) + '">' +
+        '<span class="saved">저장됨</span>' +
+      '</div>' +
+      '<div class="stampbar">' +
+        '<button class="stampbtn" type="button" aria-pressed="' + (visited ? "true" : "false") + '">' +
+          '<span class="dot" aria-hidden="true"></span>' +
+          '<span class="stamplabel">' + (visited ? "도장 찍힘 · 취소" : "다녀왔어요 · 도장") + '</span>' +
+        '</button>' +
+        '<button class="photobtn" type="button" title="현장 스탬프 사진 올리기">📷 사진</button>' +
+        '<input class="photofile" type="file" accept="image/*">' +
+      '</div>';
+
+    /* 도장 */
+    var btn = el.querySelector(".stampbtn");
+    btn.addEventListener("click", function(){
+      var on = !!getStamp(d.id);
+      if(on){ clearStamp(d.id); }
+      else{ setStamp(d.id); }
+      paint(el, d, !on);
+      updateProgress();
+      applyFilter();
+    });
+
+    /* 사진 스탬프 업로드 */
+    var pbtn = el.querySelector(".photobtn");
+    var pfile = el.querySelector(".photofile");
+    pbtn.addEventListener("click", function(){ pfile.click(); });
+    pfile.addEventListener("change", function(){
+      var f = pfile.files && pfile.files[0];
+      pfile.value = "";
+      if(!f) return;
+      compressStampPhoto(f, function(dataUrl){
+        if(!dataUrl) return;
+        if(setStampPhoto(d.id, dataUrl)){
+          if(!getStamp(d.id)) setStamp(d.id);
+          paint(el, d, true);
+          updateProgress();
+          applyFilter();
+        }
+      });
+    });
+
+    /* 사진 스탬프 크게 보기 */
+    var inkEl = el.querySelector(".ink");
+    inkEl.addEventListener("click", function(){
+      var ph = getStampPhoto(d.id);
+      if(ph) openPhotoModal(d, el, ph);
+    });
+
+    /* 메모 */
+    var input = el.querySelector(".memo input");
+    var saved = el.querySelector(".saved");
+    var timer = null;
+    input.addEventListener("input", function(){
+      clearTimeout(timer);
+      timer = setTimeout(function(){
+        setMemo(d.id, input.value);
+        saved.classList.add("on");
+        clearTimeout(saved._t);
+        saved._t = setTimeout(function(){ saved.classList.remove("on"); }, 1400);
+      }, 350);
+    });
+    input.addEventListener("blur", function(){
+      clearTimeout(timer);
+      setMemo(d.id, input.value);
+    });
+
+    var staticA = document.querySelector('#static-place-links a[data-place-link="' + d.id + '"]');
+    if(staticA){
+      if(!/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){
+        staticA.target = "_blank";
+        staticA.rel = "noopener noreferrer";
+      }
+      el.querySelector(".rowline").appendChild(staticA);
+    }
+    paint(el, d, false);
+    cards[d.id] = el;
+    return el;
+  }
+
+  function compressStampPhoto(file, cb){
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      var img = new Image();
+      img.onload = function(){
+        var size = 360;
+        var c = document.createElement("canvas");
+        c.width = size; c.height = size;
+        var ctx = c.getContext("2d");
+        var sw = img.width, sh = img.height;
+        var side = Math.min(sw, sh);
+        var sx = (sw - side) / 2, sy = (sh - side) / 2;
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+        try{ cb(c.toDataURL("image/jpeg", 0.78)); }catch(e){ cb(null); }
+      };
+      img.onerror = function(){ cb(null); };
+      img.src = ev.target.result;
+    };
+    reader.onerror = function(){ cb(null); };
+    reader.readAsDataURL(file);
+  }
+
+  var pModal = document.getElementById("pModal");
+  var pModalCur = null;
+  function openPhotoModal(d, el, dataUrl){
+    pModalCur = { d: d, el: el };
+    document.getElementById("pModalTitle").textContent = d.name;
+    document.getElementById("pModalSub").textContent = shortDate(getStamp(d.id)) ? ("방문일 " + shortDate(getStamp(d.id))) : "사진 스탬프";
+    document.getElementById("pModalImg").src = dataUrl;
+    pModal.classList.add("open");
+  }
+  function closePhotoModal(){
+    pModal.classList.remove("open");
+    pModalCur = null;
+  }
+  document.getElementById("pModalClose").addEventListener("click", closePhotoModal);
+  pModal.addEventListener("click", function(e){ if(e.target === pModal) closePhotoModal(); });
+  document.getElementById("pModalChange").addEventListener("click", function(){
+    if(!pModalCur) return;
+    var f = pModalCur.el.querySelector(".photofile");
+    closePhotoModal();
+    if(f) f.click();
+  });
+  document.getElementById("pModalDel").addEventListener("click", function(){
+    if(!pModalCur) return;
+    var cur = pModalCur;
+    clearStampPhoto(cur.d.id);
+    paint(cur.el, cur.d, false);
+    closePhotoModal();
+  });
+
+  function paint(el, d, animate){
+    var v = getStamp(d.id);
+    var ph = getStampPhoto(d.id);
+    el.classList.toggle("visited", !!v);
+    el.classList.toggle("has-photo", !!(v && ph));
+    var em = el.querySelector(".ink em");
+    if(em) em.textContent = shortDate(v);
+    var img = el.querySelector(".ink img");
+    if(img){
+      if(v && ph) img.src = ph;
+      else img.removeAttribute("src");
+    }
+    var btn = el.querySelector(".stampbtn");
+    var lbl = el.querySelector(".stamplabel");
+    btn.setAttribute("aria-pressed", v ? "true" : "false");
+    lbl.textContent = v ? "도장 찍힘 · 취소" : "다녀왔어요 · 도장";
+    var pbtn = el.querySelector(".photobtn");
+    if(pbtn) pbtn.textContent = (v && ph) ? "📷 변경" : "📷 사진";
+    if(animate && v){
+      el.classList.remove("just");
+      void el.offsetWidth;
+      el.classList.add("just");
+      setTimeout(function(){ el.classList.remove("just"); }, 600);
+    }
+  }
+
+  /* ---------- 진행률 ---------- */
+  function updateProgress(){
+    var done = 0;
+    DATA.forEach(function(d){ if(getStamp(d.id)) done++; });
+    document.getElementById("doneN").textContent = done;
+    document.getElementById("totalN").textContent = DATA.length;
+    document.getElementById("fill").style.width = (done / DATA.length * 100).toFixed(1) + "%";
+
+    var byReg = {};
+    Object.keys(REG).forEach(function(k){ byReg[k] = 0; });
+    DATA.forEach(function(d){ byReg[d.reg]++; });
+    document.getElementById("legend").innerHTML = Object.keys(REG).map(function(k){
+      return '<span>' + REG[k].label + ' ' + byReg[k] + '</span>';
+    }).join("");
+  }
+
+  /* ---------- 필터 적용 ---------- */
+  function matches(d){
+    if(state.reg !== "all" && d.reg !== state.reg) return false;
+    if(state.cat !== "all" && d.cat !== state.cat) return false;
+    if(state.age !== "all" && d.ages.indexOf(state.age) === -1) return false;
+
+    for(var i = 0; i < state.conds.length; i++){
+      var c = state.conds[i];
+      if(c === "free" && d.fee !== "free") return false;
+      if(c === "need" && d.res === "none") return false;
+      if(c === "none" && d.res !== "none") return false;
+      if(c === "visited" && !getStamp(d.id)) return false;
+    }
+
+    if(state.q){
+      var q = state.q.toLowerCase().replace(/\s+/g, "");
+      var hay = (d.name + d.area + d.point + REG[d.reg].label + CAT[d.cat].label +
+                 d.resT + d.feeT + (getMemo(d.id) || "")).toLowerCase().replace(/\s+/g, "");
+      if(hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  }
+
+  function applyFilter(){
+    var shown = 0, visitedShown = 0;
+    DATA.forEach(function(d){
+      var el = cards[d.id];
+      var ok = matches(d);
+      el.hidden = !ok;
+      if(ok){ shown++; if(getStamp(d.id)) visitedShown++; }
+    });
+    document.getElementById("shownCount").textContent = "가본 " + visitedShown + "곳";
+    document.getElementById("listTitle").textContent =
+      (state.reg === "all" ? "전체" : REG[state.reg].short) + " " + shown + "곳";
+    document.getElementById("empty").hidden = shown !== 0;
+    document.getElementById("grid").hidden = shown === 0;
+  }
+
+  /* ---------- 이벤트 ---------- */
+  function bindRow(row, key, single, toggleOff){
+    row.addEventListener("click", function(e){
+      var t = e.target.closest(".chip");
+      if(!t) return;
+      var v = t.dataset.value;
+      if(single){
+        /* 권역·종류는 '전체' 칩 없이, 눌린 칩을 다시 누르면 해제(= 전체 보기) */
+        state[key] = (toggleOff && state[key] === v) ? "all" : v;
+      }else{
+        if(v === "all"){ state[key] = "all"; }
+        else{
+          var i = state.conds.indexOf(v);
+          if(i > -1) state.conds.splice(i, 1);
+          else state.conds.push(v);
+          syncChips(); saveState(); applyFilter(); return;
+        }
+      }
+      syncChips(); saveState(); applyFilter();
+    });
+  }
+
+  var qInput = document.getElementById("q");
+  var searchBox = document.getElementById("searchBox");
+  var clearQ = document.getElementById("clearQ");
+  qInput.value = state.q;
+  searchBox.classList.toggle("has", !!state.q);
+
+  var qTimer = null;
+  qInput.addEventListener("input", function(){
+    clearTimeout(qTimer);
+    qTimer = setTimeout(function(){
+      state.q = qInput.value.trim();
+      searchBox.classList.toggle("has", !!state.q);
+      saveState(); applyFilter();
+    }, 160);
+  });
+  clearQ.addEventListener("click", function(){
+    qInput.value = ""; state.q = ""; searchBox.classList.remove("has");
+    saveState(); applyFilter(); qInput.focus();
+  });
+
+  document.getElementById("resetAll").addEventListener("click", function(){
+    state.reg = "all"; state.cat = "all"; state.age = "all"; state.conds = []; state.q = "";
+    qInput.value = ""; searchBox.classList.remove("has");
+    syncChips(); saveState(); applyFilter();
+  });
+
+  /* ---------- 테마 ---------- */
+  var themeBtn = document.getElementById("themeBtn");
+  try{
+    var th = LS.getItem("places_theme");
+    if(th === "dark" || th === "light") document.documentElement.dataset.theme = th;
+  }catch(e){}
+  themeBtn.addEventListener("click", function(){
+    var cur = document.documentElement.dataset.theme;
+    var dark;
+    if(cur === "dark") dark = false;
+    else if(cur === "light") dark = true;
+    else dark = !window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    try{ LS.setItem("places_theme", dark ? "dark" : "light"); }catch(e){}
+  });
+
+  /* ---------- 맨 위로 ---------- */
+  var toTop = document.getElementById("toTop");
+  function onScroll(){
+    toTop.classList.toggle("on", window.scrollY > 560);
+  }
+  window.addEventListener("scroll", onScroll, {passive:true});
+  toTop.addEventListener("click", function(){ window.scrollTo({top:0, behavior:"smooth"}); });
+  onScroll();
+
+  /* ---------- 시작 ---------- */
+  buildFilters();
+  bindRow(regChips, "reg", true, true);
+  bindRow(catChips, "cat", true, true);
+  bindRow(ageChips, "age", true, true);
+  bindRow(condChips, "conds", false);
+  var frag = document.createDocumentFragment();
+  DATA.forEach(function(d){ frag.appendChild(makeCard(d)); });
+  grid.appendChild(frag);
+  syncChips();
+  updateProgress();
+  applyFilter();
+})();
+</script>
+</body>
+</html>
